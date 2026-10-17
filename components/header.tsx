@@ -27,12 +27,12 @@ export function Header(){
  return <><header className={'site-header'+(home?' site-header-home':'')}>
   <a className="brand-link" href="/" aria-label="KampusOne home"><img src={'/assets/brand/KampusOne_horizontal_'+(home?'white':'ink')+'.svg'} alt="KampusOne"/></a>
   <nav className="desktop-nav" aria-label="Primary navigation">{links.map(([name,href])=><a key={href} href={href} className={active(href)?'is-active':undefined} aria-current={active(href)?'page':undefined}>{name}</a>)}</nav>
-  <div className="header-actions"><a className="header-account" href={user?'/account':'/signin'}>{user?'My account':'Sign in'}</a><a className="coming-action" href="/download">Get the app</a></div>
+  <div className="header-actions"><a className="header-account" href={user?'/account':'/signin'}>{user?'My account':'Sign in'}</a><a className="coming-action" href="/download">Download</a></div>
   <button ref={trigger} className="mobile-menu-trigger" type="button" aria-label="Open navigation" aria-controls="mobile-navigation" aria-expanded={open} onClick={()=>setOpen(true)}><svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  </header>
  {open&&<div className="mobile-nav-shell is-open" onClick={event=>{if(event.target===event.currentTarget)setOpen(false);}}><div ref={panel} id="mobile-navigation" className="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Mobile navigation">
   <div className="mobile-menu-header"><img src="/assets/brand/KampusOne_horizontal_ink.svg" alt="KampusOne"/><button className="menu-close" type="button" aria-label="Close navigation" onClick={()=>setOpen(false)}><svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><p className="mobile-menu-title">Explore KampusOne</p><p className="mobile-menu-description">One connected view of campus life.</p></div>
-  <nav className="mobile-nav" aria-label="Mobile navigation">{[...links,[user?'My account':'Sign in',user?'/account':'/signin'],['Get the app','/download']].map(([name,href],i)=><a key={href} href={href} aria-current={active(href)?'page':undefined}><span>{String(i+1).padStart(2,'0')}</span>{name}</a>)}</nav>
+  <nav className="mobile-nav" aria-label="Mobile navigation">{[...links,[user?'My account':'Sign in',user?'/account':'/signin'],['Download','/download']].map(([name,href],i)=><a key={href} href={href} aria-current={active(href)?'page':undefined}><span>{String(i+1).padStart(2,'0')}</span>{name}</a>)}</nav>
   <div className="mobile-menu-foot"><span>Made for the rhythm of student life.</span></div>
  </div></div>}</>;
 }
