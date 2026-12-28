@@ -2,10 +2,10 @@
 import {usePathname} from 'next/navigation';
 import {Header} from './header';
 import {Footer} from './footer';
-export function SiteFrame({children}:{children:React.ReactNode}) {
- const path=usePathname(),originalPage=['/','/about','/team','/contact'].includes(path)||path.startsWith('/blog');
- return <div className={path==='/'?'home-page':'inner-page'}>
-  <a className="skip-link" href="#main-content">Skip to content</a><Header/>
-  <main id="main-content" className={originalPage?undefined:'feature-page'}>{children}</main><Footer/>
- </div>;
+import {Visit} from './visit';
+/** The public pages carry their own layout. Account, help and agent pages use the shared form styles. */
+const own=(path:string)=>['/','/about','/team','/contact','/download'].includes(path)||path.startsWith('/blog');
+export function SiteFrame({children}:{children:React.ReactNode}){
+ const path=usePathname();
+ return <div className={path==='/'?'is-home':undefined}><a className="skip-link" href="#main-content">Skip to content</a><Header/><main id="main-content" className={own(path)?undefined:'feature-page'}>{children}</main><Footer/><Visit/></div>;
 }

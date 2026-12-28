@@ -1,4 +1,8 @@
 import type {Metadata} from 'next';
-import {aboutMarkup} from '@/content/original-pages';
-export const metadata:Metadata={title:'About'};
-export default function Page(){return <div className='about-page' dangerouslySetInnerHTML={{__html:aboutMarkup}}/>;}
+import Link from 'next/link';
+import {site} from '@/lib/website';
+const description='Why KampusOne exists: one place for the classes, places, people and services of a Nigerian campus.';
+export const metadata:Metadata={title:'About',description,alternates:{canonical:site+'/about'},openGraph:{url:site+'/about',title:'About KampusOne',description,images:['/og.jpg']}};
+export default function About(){return <><section className="k-open"><div className="k-wrap"><h1>A campus should be easier to live in.</h1><p>A timetable in one place, updates in another, directions by word of mouth. KampusOne puts them together.</p></div></section>
+ <section className="k-section"><div className="k-wrap k-two"><img className="k-photo" src="/assets/images/campus-hero.webp" alt="A university campus in Ota, Nigeria" width="1200" height="800" loading="lazy"/><div><h2>Built from an ordinary kind of friction</h2><p>Campus life is full of useful systems, but students meet them as separate pieces and find help through whoever happens to know someone. KampusOne makes those pieces feel like one experience, shaped first in Nigerian universities.</p><p><Link className="k-link" href="/team">Meet the team</Link></p></div></div></section>
+ <section className="k-section k-tint"><div className="k-wrap k-two"><h2>What we hold on to</h2><div><p><strong>Less effort, not more noise.</strong> Every feature has to earn its place in a student’s day.</p><p><strong>Made for the networks we have.</strong> We build for slow data and everyday Android phones first.</p><p><strong>Your account is yours.</strong> You can <Link className="k-link" href="/account-deletion">delete it, and its data</Link>, whenever you want.</p></div></div></section></>;}

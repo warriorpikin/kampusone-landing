@@ -1,3 +1,10 @@
 import type {MetadataRoute} from 'next';
-import {publicData,type Article} from '@/lib/website';
-export default async function sitemap():Promise<MetadataRoute.Sitemap>{const origin='https://kampusone.app',data=await publicData<{articles:Article[]}>('/articles');return[...['','/blog','/about','/download','/contact','/privacy','/terms'].map(path=>({url:origin+path})),...(data?.articles??[]).map(a=>({url:origin+'/blog/'+a.slug,lastModified:new Date(a.updated_at??a.published_at)}))];}
+import {topicsOf} from '@/lib/topics';
+import {articles,sameTopic,site,topicPath} from '@/lib/website';
+export const revalidate=300;
+export default async function sitemap():Promise<MetadataRoute.Sitemap>{
+ const list=(await articles().catch(()=>[])).filter(a=>!a.hide_from_search),newest=list[0]?new Date(list[0].published_at):undefined,when=(value?:string)=>value?new Date(value):undefined;
+ const pages:MetadataRoute.Sitemap=[['',1],['/blog',.9],['/download',.9],['/agents',.7],['/about',.5],['/team',.4],['/contact',.4],['/documentation',.6],['/privacy',.2],['/terms',.2]].map(([path,priority])=>({url:site+path,priority:Number(priority),...((path===''||path==='/blog')&&newest?{lastModified:newest}:{})}));
+ const topics=topicsOf(list).filter(t=>{const slug=topicPath(t).split('/').at(-1)!;return list.filter(a=>[a.category,...(a.tags??[])].some(x=>x&&sameTopic(x,decodeURIComponent(slug)))).length>1;}).slice(0,60);
+ return [...pages,...list.map(a=>({url:site+'/blog/'+a.slug,lastModified:when(a.updated_at??a.published_at),priority:.8,...(a.cover_url?{images:[a.cover_url.replace(/&/g,'&amp;')]}:{})})),...topics.map(t=>({url:site+topicPath(t),priority:.4}))];
+}
