@@ -35,7 +35,7 @@ export function Day({far,mid,lights,near,nearNight,rider,screens,children}:{far:
    const dark=Math.max(0,Math.min(1,(.52-day)*2));moon.style.opacity=dark.toFixed(3);stars.style.opacity=Math.max(0,Math.min(1,(.75-day)*1.350)).toFixed(3);moon.style.transform=`translate3d(0,${(day*60).toFixed(1)}px,0)`;shade.style.opacity=((1-day)*.7).toFixed(3);layers[2]!.style.opacity=Math.min(1,(1-day)*2.300).toFixed(3);nightPath.style.opacity=(1-day).toFixed(3);
    if(!calm)layers.forEach((layer,i)=>{layer.style.transform=`translate3d(${(-travel[i]!*x).toFixed(1)}px,0,0)`;});
    clouds.style.transform=`translate3d(${(-x*width*.7).toFixed(1)}px,0,0)`;clouds.style.opacity=(day*.9).toFixed(2);
-   const rise=Math.max(0,1-at*1.350),sink=width<860?Math.max(0,Math.min(1,(at-5.250)/.6))*13:0;phone.style.transform=calm?`translate3d(0,${sink}%,0)`:`translate3d(0,${(rise*rise*30+sink).toFixed(2)}%,0) rotate(${((Math.sin(at*1.900)*1.100)+rise*5).toFixed(2)}deg)`;
+   const rise=Math.max(0,1-at*1.350),sink=width<860?Math.max(0,Math.min(1,(at-5.250)/.6))*13:0;phone.style.transform=calm?`translate3d(0,${width<860&&rise?30:sink}%,0)`:`translate3d(0,${(rise*rise*30+sink).toFixed(2)}%,0) rotate(${((Math.sin(at*1.900)*1.100)+rise*5).toFixed(2)}deg)`;
    const ride=(at-2.450)/1.150;bike.style.visibility=ride>0&&ride<1&&!calm?'visible':'hidden';bike.style.transform=`translate3d(${(ride*(width+340)-280).toFixed(1)}px,${(Math.sin(ride*46)*1.800).toFixed(1)}px,0)`;
    const minutes=Math.round(between(clock,at));time.textContent=Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0');
    // Things that move inside a screen follow the scroll while that screen is up.

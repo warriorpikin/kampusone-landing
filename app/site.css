@@ -1,3 +1,4 @@
+:where(img,video){max-width:100%;height:auto}
 /* KampusOne website. Lato for headings, Inter for everything that is read or pressed. */
 @font-face{font-family:"K1 Lato";src:url("/type/lato-900.woff2") format("woff2");font-weight:800 900;font-display:swap;unicode-range:U+0000-20A5,U+20A7-FFFF}
 @font-face{font-family:"K1 Lato";src:url("/type/lato-700.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-20A5,U+20A7-FFFF}
