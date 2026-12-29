@@ -1,0 +1,46 @@
+/* The top of every page: a sky, a corner of the campus and the path. Only transforms move, on the compositor, so scrolling stays light. */
+.s-open{--tall:max(20.7vw,34svh);--path:max(12svh,7.4vw);position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(var(--sky),var(--low) 86%);padding:calc(68px + clamp(34px,8svh,96px)) 0 calc(var(--tall)*.74 + var(--path)*.5 + 2svh)}
+.s-open h1{font:900 clamp(40px,min(6vw,11svh),92px)/1 var(--display);letter-spacing:-.024em;margin:0;max-width:12.5em;text-wrap:balance}
+.s-words p{font-size:clamp(18px,1.55vw,22px);line-height:1.48;margin:18px 0 0;max-width:31em}
+.s-words .k-actions{margin-top:26px}
+.s-back,.s-front{position:absolute;inset:0;overflow:hidden;pointer-events:none}.s-back{z-index:-1}.s-front{z-index:2}
+.s-sun{position:absolute;left:var(--sun-x);top:var(--sun-y);width:clamp(64px,8vw,118px);aspect-ratio:1;border-radius:50%;background:#FFF6DF;box-shadow:0 0 0 20px #fff6df4d,0 0 0 48px #fff6df2b}
+.s-clouds{position:absolute;top:9%;left:3%;width:max(1100px,118vw);height:auto}
+.s-back img,.s-front img{position:absolute;max-width:none}
+.s-far{bottom:calc(var(--path)*.5);left:-1vw;height:calc(var(--tall)*.94)!important;width:auto}
+.s-mid{--wide:calc(var(--tall)*5.41667);bottom:calc(var(--path)*.5);height:var(--tall)!important;width:var(--wide);left:min(0px,max(100vw - var(--wide) + 5vw,var(--spot,56vw) - var(--wide)*var(--middle)))}
+.s-near{left:0;bottom:0;height:var(--path)!important;width:calc(var(--path)*16.5)}
+.s-cross{position:absolute;left:0;bottom:calc(var(--path)*.22);height:calc(var(--path)*1.18);visibility:hidden}.s-cross svg{display:block;height:100%;width:auto}
+.s-beside{--u:min(1svh,.66vw,9px);position:absolute;z-index:1;right:max(5vw,calc((100% - 1160px)/2));bottom:calc(var(--path)*.42);transform:rotate(2.5deg);transform-origin:50% 100%}
+.s-open-beside .s-words{padding-right:min(40%,470px)}
+.s-open-beside{min-height:min(100svh,880px)}
+
+@supports(animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){
+ .s-far,.s-mid,.s-near,.s-sun,.s-clouds,.s-words,.s-cross{animation:s-far linear both;animation-timeline:scroll(root);animation-range:0px 100svh}
+ .s-mid{animation-name:s-mid}.s-near{animation-name:s-near}.s-sun{animation-name:s-sun}.s-clouds{animation-name:s-clouds}.s-words{animation-name:s-words}
+ .s-cross{visibility:visible;animation-name:s-cross;animation-range:0px 74svh}
+}}
+@keyframes s-far{to{transform:translate3d(1vw,9svh,0)}}
+@keyframes s-mid{to{transform:translate3d(-4.500vw,2.500svh,0)}}
+@keyframes s-near{to{transform:translate3d(-13vw,0,0)}}
+@keyframes s-sun{to{transform:translate3d(0,-14svh,0)}}
+@keyframes s-clouds{to{transform:translate3d(-9vw,5svh,0)}}
+@keyframes s-words{to{transform:translate3d(0,15svh,0)}}
+@keyframes s-cross{from{transform:translate3d(-40vh,0,0)}to{transform:translate3d(104vw,0,0)}}
+
+/* Night falls over the campus at the end of every page. */
+.k-dusk{position:relative;overflow:hidden;height:max(19vw,170px);background:radial-gradient(circle,#fff 0 .9px,transparent 1.5px) 12px 20px/173px 97px,radial-gradient(circle,#ffe9c4 0 1.2px,transparent 1.8px) 80px 6px/257px 141px,linear-gradient(#15263A,#45606C)}
+.k-dusk img{position:absolute;bottom:-2px;left:50%;max-width:none;width:max(116vw,1000px);height:auto;transform:translateX(-50%)}
+.k-dusk::after{content:"";position:absolute;inset:auto 0 0;height:7%;background:#29231F}
+.is-home .k-dusk{display:none}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.k-dusk img{animation:k-dusk linear both;animation-timeline:view()}}}
+@keyframes k-dusk{from{transform:translate3d(-44%,12%,0)}to{transform:translate3d(-54%,0,0)}}
+
+@media(max-width:860px){
+ .s-open{--tall:max(33svh,46vw);--path:max(11svh,14vw);--spot:50vw;padding-top:calc(62px + clamp(26px,5svh,48px))}
+ .s-open h1{font-size:clamp(40px,12.6vw,64px)}
+ .s-open-beside{min-height:0;padding-bottom:calc(var(--path)*.42)}.s-open-beside .s-words{padding-right:0}
+ .s-beside{--u:min(.98svh,2vw,8.6px);position:relative;right:auto;bottom:auto;width:max-content;margin:30px auto calc(var(--u)*-12)}
+ .s-near{width:calc(var(--path)*16.5)}
+}
+@media(max-width:600px){.k-dusk{height:150px}}

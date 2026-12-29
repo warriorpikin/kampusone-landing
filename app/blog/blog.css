@@ -27,3 +27,15 @@
 .b-more{border-top:1px solid var(--rule);padding:clamp(40px,5vw,76px) 0 clamp(70px,8vw,120px)}.b-more h2{font:900 clamp(26px,2.8vw,40px)/1.1 var(--display);letter-spacing:-.014em;margin:0 0 16px}
 .b-none{padding:20px 0 90px;font-size:19px;color:var(--quiet);max-width:32em}
 @media(max-width:1100px){.b-grid{grid-template-columns:minmax(0,1fr)}.rt,.b-end{grid-column:1;max-width:44rem;width:100%;margin-inline:auto}.b-toc{position:static;justify-self:center;max-width:44rem;width:100%;margin-bottom:30px}}
+
+/* The list, and a picture that drifts inside its frame while you pass it. */
+.b-list{padding-top:clamp(20px,3vw,40px)}.b-list .k-topics{margin:0 0 clamp(24px,3.4vw,48px)}
+.b-read{display:block;position:sticky;top:0;z-index:41;height:0}.b-read::before{content:"";position:absolute;left:0;right:0;top:65px;height:3px;background:#A8462E;transform:scaleX(0);transform-origin:0 50%}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+ .b-post{timeline-scope:--read}.b-grid{view-timeline:--read block}
+ .b-read::before{animation:b-read linear both;animation-timeline:--read;animation-range:entry 40% contain 100%}
+ .b-cover{overflow:hidden;border-radius:10px}.b-cover>img{border-radius:0;animation:b-drift linear both;animation-timeline:view()}
+}}
+@keyframes b-read{to{transform:none}}
+@keyframes b-drift{from{transform:scale(1.14) translate3d(0,-5%,0)}to{transform:scale(1.14) translate3d(0,5%,0)}}
+@media(max-width:600px){.b-read::before{top:59px}}

@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 
 import { AccessGate } from "@/components/access-gate";
 import { AgentApplication } from "@/components/agent-application";
+import { AgentsWelcome } from "@/components/agents-welcome";
+import { site } from "@/lib/website";
 
-export const metadata: Metadata = { title: "Agent application" };
+const description = "Sell to students, teach a course or deliver orders on your campus with KampusOne. Apply with one account.";
+export const metadata: Metadata = { title: "Sell, teach or deliver on campus", description, alternates: { canonical: site + "/agents" }, openGraph: { url: site + "/agents", title: "Work with your campus", description, images: ["/og.jpg"] } };
 
 export default function AgentsPage() {
   return (
-    <AccessGate surface="agents">
+    <AccessGate surface="agents" welcome={<AgentsWelcome />}>
       <AgentApplication />
     </AccessGate>
   );

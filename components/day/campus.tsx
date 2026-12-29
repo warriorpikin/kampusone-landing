@@ -1,3 +1,5 @@
+import type {ReactNode} from 'react';
+
 /**
  * The campus that slides past while a day goes by. One long drawing, made of plain shapes:
  * hostel, main gate, lecture theatre, buka and shops, library, student centre, hostel again.
@@ -71,18 +73,20 @@ export function Rider(){return <svg viewBox="0 0 230 170" width="230" height="17
  <path d="M100 30h12v14h-12Z" fill="#5B3628"/><path d="M90 24Q90 4 108 4 126 5 127 22L126 32H96Q90 30 90 24Z" fill="#A8462E"/><path d="M110 16H127L126 28H112Q108 24 110 16Z" fill="#CFE3E4"/></svg>;}
 
 export const world=5400;
-export function Buildings(){return <svg viewBox={`0 0 ${world} 480`} width={world} height="480" aria-hidden="true" focusable="false">
- <Palm x={36} s={.95}/><Hostel x={90}/><Tank x={626}/><Tree x={776} s={1.05}/><Lamp x={858}/>
- <Gate x={1060}/><Theatre x={1530}/><Person x={1150} top="#2F6F78" bag="#7F3625"/><Person x={1196} top="#E9AE4B" face={1} gown bag="#356A50"/><Person x={1640} top="#F8EAD7" face={2} bag="#A8462E" flip/><Palm x={1486} s={.8} flip/><Tree x={1972} s={.9}/>
- <Stall x={2060} a={day.clay} b="#FFF4E3" name="Mama T"/><Stall x={2222} a={day.leaf2} b="#FFF4E3" name="Fresh"/><Umbrella x={2440} a={day.gold}/><Person x={2206} top="#C35D38" face={2} gown/><Person x={2372} top="#4F8460" face={1} flip bag="#33424B"/><Keke x={2540}/><Stall x={2744} a="#2F6F78" b="#FFF4E3" w={150} name="Gadgets"/>
- <Tree x={2966} s={1.15}/><Library x={3060}/><Bench x={3664}/><Person x={3694} top="#A8462E" face={1} sit/><Person x={3570} top="#8FB9BE" bag="#7F3625"/><Tree x={3740} s={1.05}/><Lamp x={3806}/>
- <Centre x={3950}/><Person x={3900} top="#E9AE4B" face={2} gown/><Person x={3936} top="#2F6F78" flip/><Person x={4372} top="#C35D38" face={1}/><Palm x={4408} s={1.02}/><Tree x={4500} s={.86}/><Tank x={4560}/><Hostel x={4690} floors={4} w={484}/>
- </svg>;}
+/** Everything along the path with where it starts and ends, so another page can show one part of the campus. */
+const along:[number,number,(key:number)=>ReactNode][]=[
+ [0,130,k=><Palm key={k} x={36} s={.95}/>],[80,600,k=><Hostel key={k} x={90}/>],[620,706,k=><Tank key={k} x={626}/>],[700,850,k=><Tree key={k} x={776} s={1.05}/>],[850,900,k=><Lamp key={k} x={858}/>],
+ [900,1520,k=><Gate key={k} x={1060}/>],[1518,1932,k=><Theatre key={k} x={1530}/>],[1120,1180,k=><Person key={k} x={1150} top="#2F6F78" bag="#7F3625"/>],[1166,1226,k=><Person key={k} x={1196} top="#E9AE4B" face={1} gown bag="#356A50"/>],[1610,1670,k=><Person key={k} x={1640} top="#F8EAD7" face={2} bag="#A8462E" flip/>],[1400,1560,k=><Palm key={k} x={1486} s={.8} flip/>],[1910,2040,k=><Tree key={k} x={1972} s={.9}/>],
+ [2050,2206,k=><Stall key={k} x={2060} a={day.clay} b="#FFF4E3" name="Mama T"/>],[2212,2370,k=><Stall key={k} x={2222} a={day.leaf2} b="#FFF4E3" name="Fresh"/>],[2360,2520,k=><Umbrella key={k} x={2440} a={day.gold}/>],[2176,2236,k=><Person key={k} x={2206} top="#C35D38" face={2} gown/>],[2342,2402,k=><Person key={k} x={2372} top="#4F8460" face={1} flip bag="#33424B"/>],[2540,2716,k=><Keke key={k} x={2540}/>],[2734,2904,k=><Stall key={k} x={2744} a="#2F6F78" b="#FFF4E3" w={150} name="Gadgets"/>],
+ [2884,3050,k=><Tree key={k} x={2966} s={1.15}/>],[3034,3650,k=><Library key={k} x={3060}/>],[3664,3752,k=><Bench key={k} x={3664}/>],[3664,3726,k=><Person key={k} x={3694} top="#A8462E" face={1} sit/>],[3540,3600,k=><Person key={k} x={3570} top="#8FB9BE" bag="#7F3625"/>],[3664,3820,k=><Tree key={k} x={3740} s={1.05}/>],[3796,3850,k=><Lamp key={k} x={3806}/>],
+ [3930,4350,k=><Centre key={k} x={3950}/>],[3870,3930,k=><Person key={k} x={3900} top="#E9AE4B" face={2} gown/>],[3906,3966,k=><Person key={k} x={3936} top="#2F6F78" flip/>],[4342,4402,k=><Person key={k} x={4372} top="#C35D38" face={1}/>],[4310,4510,k=><Palm key={k} x={4408} s={1.02}/>],[4430,4570,k=><Tree key={k} x={4500} s={.86}/>],[4560,4640,k=><Tank key={k} x={4560}/>],[4680,5260,k=><Hostel key={k} x={4690} floors={4} w={484}/>],
+];
+export function Buildings({from=0,to=world}:{from?:number;to?:number}={}){return <svg viewBox={`${from} 0 ${to-from} 480`} width={to-from} height="480" aria-hidden="true" focusable="false">{along.map(([start,end,draw],i)=>end>from&&start<to?draw(i):null)}</svg>;}
 
 const warm='#FFD58A';
 /** Everything that is lit after dark. It sits above the night shade and moves with the buildings. */
-export function Lights(){const hostel=(x:number,w:number,skip:number)=>times(4,f=>times(Math.floor(w/54),r=>(r*7+f*5)%skip===0?null:<rect key={`${x}-${f}-${r}`} x={x+35+r*54} y={470-4*58+8+f*58+4} width="21" height="17" fill={warm}/>));
- return <svg viewBox={`0 0 ${world} 480`} width={world} height="480" aria-hidden="true" focusable="false"><defs><radialGradient id="glow"><stop offset="0" stopColor={warm} stopOpacity=".75"/><stop offset=".35" stopColor={warm} stopOpacity=".22"/><stop offset="1" stopColor={warm} stopOpacity="0"/></radialGradient></defs>
+export function Lights({from=0,to=world}:{from?:number;to?:number}={}){const hostel=(x:number,w:number,skip:number)=>times(4,f=>times(Math.floor(w/54),r=>(r*7+f*5)%skip===0?null:<rect key={`${x}-${f}-${r}`} x={x+35+r*54} y={470-4*58+8+f*58+4} width="21" height="17" fill={warm}/>));
+ return <svg viewBox={`${from} 0 ${to-from} 480`} width={to-from} height="480" aria-hidden="true" focusable="false"><defs><radialGradient id="glow"><stop offset="0" stopColor={warm} stopOpacity=".75"/><stop offset=".35" stopColor={warm} stopOpacity=".22"/><stop offset="1" stopColor={warm} stopOpacity="0"/></radialGradient></defs>
  {[892,3840].map(x=><g key={x}><circle cx={x+2} cy="306" r="120" fill="url(#glow)"/><rect x={x-8} y="302" width="18" height="8" fill="#FFF2CF"/></g>)}
  {times(9,i=><rect key={i} x={3150+i*43} y="180" width="28" height="86" fill={warm} opacity={i%3===1?.35:.85}/>)}{times(6,i=><path key={i} d={`M${3118+i*82} 338h34v48h-34Z`} fill={warm}/>)}
  <ellipse cx="4140" cy="380" rx="230" ry="130" fill="url(#glow)"/><path d="M4010 330 4080 432H4200L4270 330" fill={warm} opacity=".16"/>
@@ -97,12 +101,12 @@ export function Far(){const c=['#E3BE9B','#D9AE88','#CDA07B'];return <svg viewBo
 
 /** The path in front of the phone. Drawn twice, once for daylight and once for night. */
 export const nearWorld=6600;
-export function Near({night=false}:{night?:boolean}){const g=night?{earth:'#3A2A28',edge:'#4C3631',grass:'#20403A',grass2:'#2C544A',leaf:'#1B3630',post:'#1B262C'}:{earth:'#C2784F',edge:'#D8946A',grass:'#4C8159',grass2:'#6FA06B',leaf:'#2F6148',post:'#3D4A50'};
+export function Near({night=false,to=nearWorld}:{night?:boolean;to?:number}){const g=night?{earth:'#3A2A28',edge:'#4C3631',grass:'#20403A',grass2:'#2C544A',leaf:'#1B3630',post:'#1B262C'}:{earth:'#C2784F',edge:'#D8946A',grass:'#4C8159',grass2:'#6FA06B',leaf:'#2F6148',post:'#3D4A50'};
  const tuft=(x:number,s:number)=><path key={x} transform={`translate(${x} 78) scale(${s})`} d="M-26 0C-24-20-34-30-40-34-24-32-16-20-14-8-14-28-20-42-24-50-8-40-2-22 0-8 4-30 12-42 22-50 16-34 14-20 14-8 20-22 30-30 42-32 32-24 28-12 26 0Z" fill={x%3?g.grass:g.grass2}/>;
  const bush=(x:number,s:number)=><g key={x} transform={`translate(${x} 92) scale(${s})`} fill={g.leaf}><circle cx="-60" cy="-22" r="42"/><circle cx="0" cy="-48" r="56"/><circle cx="62" cy="-20" r="44"/><circle cx="-26" cy="-52" r="34" fill={g.grass}/><circle cx="30" cy="-58" r="28" fill={g.grass}/></g>;
- return <svg viewBox={`0 0 ${nearWorld} 200`} width={nearWorld} height="200" aria-hidden="true" focusable="false">
- {[180,1020,1880,2620,3300,4180,5020,5900,6480].map((x,i)=>bush(x,.5+(i%3)*.16))}
+ return <svg viewBox={`0 0 ${to} 200`} width={to} height="200" aria-hidden="true" focusable="false">
+ {[180,1020,1880,2620,3300,4180,5020,5900,6480].map((x,i)=>x<to+90?bush(x,.5+(i%3)*.16):null)}
  <path d={`M0 200V96Q${times(12,i=>`${i*550+275} ${i%2?80:104} ${(i+1)*550} 92`).join(' ')}V200Z`} fill={g.edge}/><path d={`M0 200V122H${nearWorld}V200Z`} fill={g.earth}/>
- {times(34,i=>tuft(80+i*196+(i%4)*22,.7+(i%3)*.24))}{times(40,i=><ellipse key={i} cx={60+i*166} cy={146+(i%4)*12} rx={14+(i%3)*9} ry="3" fill={g.edge} opacity=".55"/>)}
- {[640,1560,2420,3700,4640,5560].map(x=><g key={x} transform={`translate(${x} 100)`} stroke={g.post} strokeWidth="9" strokeLinecap="round"><path d="M0 0V-46M70 0V-46"/><path d="M-20-34H92" strokeWidth="7"/></g>)}
+ {times(34,i=>80+i*196<to+60?tuft(80+i*196+(i%4)*22,.7+(i%3)*.24):null)}{times(40,i=>60+i*166>to?null:<ellipse key={i} cx={60+i*166} cy={146+(i%4)*12} rx={14+(i%3)*9} ry="3" fill={g.edge} opacity=".55"/>)}
+ {[640,1560,2420,3700,4640,5560].filter(x=>x<to).map(x=><g key={x} transform={`translate(${x} 100)`} stroke={g.post} strokeWidth="9" strokeLinecap="round"><path d="M0 0V-46M70 0V-46"/><path d="M-20-34H92" strokeWidth="7"/></g>)}
  </svg>;}

@@ -6,3 +6,15 @@
 .g-help{border-top:1px solid var(--rule);padding-top:26px;margin:0;font-size:18px}.k-open p.g-problem{color:#8A3724;font-size:18px}
 @media(max-width:760px){.g-list article{grid-template-columns:1fr}}
 .c-social{display:inline-block;padding:8px 0;margin-right:26px}
+.g-first{padding-top:clamp(30px,5vw,70px)}.g-first article:first-child{border-top:0}
+
+/* Four phones that come up from the path, one after the other. On a phone you swipe through them. */
+.d-steps{overflow:clip;background:#fff;padding:clamp(54px,8vw,116px) 0 clamp(50px,7vw,100px)}
+.d-steps h2{font:900 clamp(30px,4.6vw,68px)/1.02 var(--display);letter-spacing:-.022em;margin:0 0 clamp(22px,3.4vw,50px);max-width:12em;text-wrap:balance}
+.d-steps ol{--u:min(.62vw,8.2px);list-style:none;margin:0 auto;padding:0;width:min(100% - 44px,1240px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,30px)}
+.d-stand{position:relative;height:calc(var(--u)*50);overflow:hidden;border-radius:10px;background:linear-gradient(#2C3E55,#8F6A72);display:grid;justify-items:center;align-items:start;padding-top:calc(var(--u)*5)}
+.d-steps li:nth-child(2) .d-stand{background:linear-gradient(#22344A,#6D5B70)}.d-steps li:nth-child(3) .d-stand{background:linear-gradient(#17283B,#4A4A63)}.d-steps li:nth-child(4) .d-stand{background:linear-gradient(#F7B98B,#FDE8D2)}
+.d-steps h3{font:900 clamp(21px,1.9vw,29px)/1.15 var(--display);letter-spacing:-.01em;margin:18px 0 6px}.d-steps li>p{margin:0;font-size:16.500px;line-height:1.5;color:var(--quiet);max-width:22em}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.d-stand>.show{animation:d-rise linear both;animation-timeline:view();animation-range:entry 10% cover 46%}.d-steps li:nth-child(2) .show{--from:58%}.d-steps li:nth-child(3) .show{--from:74%}.d-steps li:nth-child(4) .show{--from:90%}}}
+@keyframes d-rise{from{transform:translate3d(0,var(--from,42%),0)}to{transform:none}}
+@media(max-width:960px){.d-steps ol{--u:min(2.05vw,8.4px);width:100%;padding:0 22px 8px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(76vw,330px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:22px;gap:14px}.d-steps li{scroll-snap-align:start}.d-stand>.show{animation:none!important}}
