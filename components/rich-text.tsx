@@ -117,4 +117,5 @@ export function RichText({ text }: { text: string }) {
 }
 export const plainText = (source: string) => blocksOf(source).map((block) => "text" in block ? block.text : block.kind === "list" ? block.items.join(". ") : block.kind === "table" ? block.rows.map((row) => row.join(", ")).join(". ") : "").join(" ").replace(/\*\*|`|\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\s+/g, " ").trim();
 export const readingMinutes = (source: string) => Math.max(1, Math.round(plainText(source).split(" ").length / 210));
-export const headingsOf = (source: string) => blocksOf(source).filter((block) => block.kind === "head");
+export const headingsOf = (source: string) => blocksOf(source).filter((block): block is Extract<Block, { kind: "head" }> => block.kind === "head");
+export const videosOf = (source: string) => blocksOf(source).filter((block): block is Extract<Block, { kind: "video" }> => block.kind === "video");
