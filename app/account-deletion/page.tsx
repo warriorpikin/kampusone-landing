@@ -17,7 +17,7 @@ export default function AccountDeletion(){
       <a className="text-link" href="https://mobile.kampusone.app/delete-account">Open account deletion on the web</a>
     </section>
     <section><h2>What happens to your data</h2>
-      <p>Deletion removes your active profile, posts, comments, study history and uploaded files, and signs you out on every device. Necessary payment, order, accounting and safety records may be retained for legal obligations or unresolved disputes. Those records do not keep your profile active. Support will explain any retained records and the expected completion time when acknowledging an email request.</p>
+      <p>Your profile, posts, comments, study history and uploaded files leave the app at once, and you are signed out on every device. For 24 months we keep one locked record of your details, posts, payments and support messages, for fraud, disputes and the law. Nobody in the app can see it. Then it is deleted. Payment and accounting records can be kept longer where the law requires it. If you ask by email, support tells you when it is done.</p>
       <p><Link href="/privacy">Read the privacy policy</Link></p>
     </section>
   </article>;
