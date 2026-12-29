@@ -19,7 +19,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 }
 export default async function Story({params}:Props){
  const data=await article((await params).slug);if(!data)notFound();
- const a=data.article,url=site+'/blog/'+a.slug,body=a.body??'',lead=a.video_url?videoOf(a.video_url):null,parts=headingsOf(body).filter(h=>h.level===2),pictures=(a.cover_urls?.length?a.cover_urls:a.cover_url?[a.cover_url]:[]).filter(Boolean);
+ const a=data.article,url=site+'/blog/'+a.slug,body=a.body??'',lead=a.video_url?videoOf(a.video_url):null,parts=headingsOf(body).filter(h=>h.level===2),pictures=(a.cover_urls?.length?a.cover_urls:a.cover_url?[a.cover_url]:[]).filter(Boolean),more=pictures.slice(lead?0:1);
  const videos=[...(lead?[{title:a.title,video:lead}]:[]),...videosOf(body)],words=plainText(body).split(/\s+/).filter(Boolean).length,topics=topicsOf([a]);
  const structured={'@context':'https://schema.org','@graph':[
   {'@type':'BlogPosting','@id':url+'#story',headline:a.title.slice(0,110),description:summary(a),url,mainEntityOfPage:url,datePublished:a.published_at,dateModified:a.updated_at??a.published_at,inLanguage:'en-NG',wordCount:words,...(a.category?{articleSection:a.category}:{}),...(a.tags?.length?{keywords:a.tags.join(', ')}:{}),image:pictures.length?pictures:[site+'/og.jpg'],author:{'@type':a.author_name.toLowerCase().includes('kampusone')?'Organization':'Person',name:a.author_name},publisher:{'@type':'Organization','@id':site+'/#organization',name:'KampusOne',url:site,logo:{'@type':'ImageObject',url:site+'/assets/brand/K1_symbol_terracotta.svg'}},isPartOf:{'@id':site+'/blog#blog'},...(videos.length?{video:videos.map((_,i)=>({'@id':url+'#video-'+(i+1)}))}:{})},
@@ -31,7 +31,7 @@ export default async function Story({params}:Props){
    <p className="b-by"><strong>{a.author_name}</strong><time dateTime={a.published_at}>{longDate(a.published_at)}</time>{a.reading_minutes?<span>{a.reading_minutes} min read</span>:null}</p></header>
   {lead?<div className="b-cover"><VideoFrame video={lead} title={a.title}/></div>:a.cover_url?<div className="b-cover"><img src={a.cover_url} alt={a.cover_alt||a.title} fetchPriority="high" decoding="async"/></div>:null}
   <div className="b-grid">{parts.length>2?<nav className="b-toc" aria-label="In this story"><h2>In this story</h2><ol>{parts.map(h=><li key={h.id}><a href={'#'+h.id}>{h.text.replace(/[*_`]/g,'')}</a></li>)}</ol></nav>:null}
-   <div className="rt"><RichText text={body}/>{pictures.slice(lead?0:1).map((src,i)=><figure key={src}><img src={src} alt={`${a.title}, picture ${i+(lead?1:2)}`} loading="lazy" decoding="async"/></figure>)}</div>
+   <div className="rt"><RichText text={body}/>{more.length?<div className={more.length>1?`rt-gallery rt-gallery--${Math.min(more.length,4)}`:undefined}>{more.map((src,i)=><figure key={src}><img src={src} alt={`${a.title}, picture ${i+(lead?1:2)}`} loading="lazy" decoding="async"/></figure>)}</div>:null}</div>
    <footer className="b-end">{topics.length?<ul className="k-topics">{topics.map(t=><li key={t}><Link href={topicPath(t)}>{t}</Link></li>)}</ul>:null}<ArticleActions slug={a.slug} title={a.title} initialLikes={Number(a.likes)||0}/></footer>
   </div></div></article>
  {data.related?.length?<section className="b-more"><div className="k-wrap"><h2>Read next</h2>{data.related.map(r=><ArticleRow key={r.id} article={r}/>)}</div></section>:null}</>;
