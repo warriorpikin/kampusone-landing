@@ -29,6 +29,6 @@ export function WaitlistForm({academicContextReady=false,initialPlatform='BOTH'}
     <label className="honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off"/></label>
     <label className="check"><input type="checkbox" name="consent" value="yes" required disabled={busy}/><span>I agree to receive access updates by email. See our <a href="/privacy">privacy policy</a>.</span></label>
     {error?<p role="alert" className="notice">{error}</p>:null}
-    <button disabled={busy} aria-busy={busy} className="button">{busy?'Saving…':'Join the waitlist →'}</button>
+    <button disabled={busy} aria-busy={busy} className="button">{busy?'Saving…':'Join the waitlist'}</button>
   </form>;
 }

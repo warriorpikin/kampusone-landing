@@ -1,0 +1,3 @@
+.t-people{padding-bottom:clamp(70px,9vw,140px)}.t-people>.k-wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.600vw,40px);align-items:start}
+.t-people figure{margin:0}.t-people img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:var(--wash)}.t-people figcaption{margin-top:14px;color:var(--quiet);line-height:1.4}.t-people strong{display:block;font:900 clamp(24px,2.300vw,34px)/1.15 var(--display);color:var(--ink)}
+@media(max-width:760px){.t-people>.k-wrap{grid-template-columns:1fr;gap:34px}}

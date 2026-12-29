@@ -1,0 +1,8 @@
+.g-list{padding-bottom:clamp(60px,8vw,130px)}
+.g-list article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px clamp(24px,5vw,80px);padding:clamp(28px,4vw,52px) 0;border-top:1px solid var(--rule);scroll-margin-top:80px}
+.g-list h2{font:900 clamp(30px,3.6vw,52px)/1.05 var(--display);letter-spacing:-.016em;margin:0}.g-list article p{margin:0 0 20px;font-size:19px;line-height:1.5;max-width:30em}
+.g-list .g-small{margin:18px 0 0;font-size:16px;color:var(--quiet)}.g-list details{margin-top:14px;font-size:16px}.g-list summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:600}.g-list .g-sum{font-size:14.500px;overflow-wrap:anywhere;color:var(--quiet);margin:0}
+.k-button-outline{background:#fff;color:#A8462E;box-shadow:inset 0 0 0 1.5px #D9B6A3}.k-button-outline:hover{background:#FBEFE4}
+.g-help{border-top:1px solid var(--rule);padding-top:26px;margin:0;font-size:18px}.k-open p.g-problem{color:#8A3724;font-size:18px}
+@media(max-width:760px){.g-list article{grid-template-columns:1fr}}
+.c-social{display:inline-block;padding:8px 0;margin-right:26px}
