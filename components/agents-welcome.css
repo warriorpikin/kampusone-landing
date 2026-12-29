@@ -1,0 +1,8 @@
+/* The agent page for visitors. It lies inside the form styles, so its headings say their size again. */
+.w-agents .s-open h1{font-size:clamp(40px,min(6vw,11svh),92px);line-height:1;letter-spacing:-.024em}.w-agents .s-open{padding-top:clamp(40px,8svh,96px)}
+.w-agents .h-words h2{font-size:clamp(52px,8.6vw,132px);line-height:.94;letter-spacing:-.034em;margin-bottom:14px}.w-agents .h-end h2{font-size:clamp(30px,4vw,58px)}
+.w-agents .k-button{color:#fff}.w-agents .k-button-quiet{color:#29231F}.w-agents .k-button-outline{color:#A8462E}
+.w-lead{font-size:clamp(19px,1.7vw,24px);line-height:1.4;margin:0 0 16px;max-width:24em}
+.w-agents .h-words ul{list-style:none;margin:0;padding:0;max-width:32em}.w-agents .h-words ul li{display:block;padding:12px 0;border-top:1px solid var(--rule)}.w-agents .h-words ul li::before{content:none}
+.w-steps{margin:0 0 26px;padding-left:1.3em;font-size:19px;line-height:1.5}.w-steps li{padding:5px 0 5px 6px}.w-steps li::marker{font-weight:600;color:#A8462E}
+.w-agents .h-guide:nth-of-type(1){border-top:0}.w-agents .h-guide:nth-of-type(1) .h-view{background:linear-gradient(#F9CFA4,#FFF0DC)}.w-agents .h-guide:nth-of-type(2) .h-view{background:linear-gradient(#F0B062,#FCE7C0)}.w-agents .h-guide:nth-of-type(3) .h-view{background:linear-gradient(#7FC4DB,#E6F3EE)}

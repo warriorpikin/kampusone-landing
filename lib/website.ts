@@ -17,5 +17,7 @@ export const article=cache(async(slug:string)=>{
 /** Structured data for search engines. A closing tag inside a title cannot end the script. */
 export const ld=(value:object)=>JSON.stringify(value).replace(/</g,'\\u003c');
 export const longDate=(value:string)=>new Date(value).toLocaleDateString('en-NG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Lagos'});
+/** A story without a photo gets one of our own drawings, always the same one. */
+export const coverOf=(a:Pick<Article,'cover_url'|'slug'>)=>a.cover_url||'/blog/cover/'+a.slug;
 export const topicPath=(tag:string)=>'/blog/topic/'+encodeURIComponent(tag.trim().toLowerCase().replace(/ +/g,'-'));
 export const sameTopic=(tag:string,slug:string)=>tag.trim().toLowerCase().replace(/ +/g,'-')===slug;

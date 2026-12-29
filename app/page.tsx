@@ -6,6 +6,7 @@ import {Icon,type IconName} from '@/components/day/icons';
 import {Screens} from '@/components/day/screens';
 import {ArticleRow} from '@/components/article-row';
 import {articles,ld,site} from '@/lib/website';
+import '@/components/day/phone.css';
 import './home.css';
 
 const description='Classes, campus maps, a study tutor, shops, alarms and student life in one app for Nigerian universities.';

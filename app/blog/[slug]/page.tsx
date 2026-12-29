@@ -5,7 +5,7 @@ import {ArticleActions} from '@/components/article-actions';
 import {ArticleRow} from '@/components/article-row';
 import {headingsOf,plainText,RichText,VideoFrame,videoOf,videosOf} from '@/components/rich-text';
 import {topicsOf} from '@/lib/topics';
-import {article,ld,longDate,site,topicPath,type Article} from '@/lib/website';
+import {article,coverOf,ld,longDate,site,topicPath,type Article} from '@/lib/website';
 import '../blog.css';
 type Props={params:Promise<{slug:string}>};
 export const revalidate=60;
@@ -26,10 +26,10 @@ export default async function Story({params}:Props){
   {'@type':'BreadcrumbList',itemListElement:[['Home',site],['Blog',site+'/blog'],...(a.category?[[a.category,site+topicPath(a.category)]]:[]),[a.title,url]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))},
   ...videos.map(({title,video},i)=>({'@type':'VideoObject','@id':url+'#video-'+(i+1),name:title==='Video'?a.title:title,description:summary(a),uploadDate:a.published_at,thumbnailUrl:[video.poster??pictures[0]??site+'/og.jpg'],...(video.kind==='file'?{contentUrl:video.src}:{embedUrl:video.src})})),
  ]};
- return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:ld(structured)}}/><article className="b-post"><div className="k-wrap">
+ return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:ld(structured)}}/><article className="b-post"><i className="b-read" aria-hidden="true"/><div className="k-wrap">
   <header className="b-head"><ol className="b-path"><li><Link href="/blog">Blog</Link></li>{a.category?<li><Link href={topicPath(a.category)}>{a.category}</Link></li>:null}</ol><h1>{a.title}</h1>{a.excerpt?<p className="b-dek">{a.excerpt}</p>:null}
    <p className="b-by"><strong>{a.author_name}</strong><time dateTime={a.published_at}>{longDate(a.published_at)}</time>{a.reading_minutes?<span>{a.reading_minutes} min read</span>:null}</p></header>
-  {lead?<div className="b-cover"><VideoFrame video={lead} title={a.title}/></div>:a.cover_url?<div className="b-cover"><img src={a.cover_url} alt={a.cover_alt||a.title} fetchPriority="high" decoding="async"/></div>:null}
+  {lead?<div className="b-cover"><VideoFrame video={lead} title={a.title}/></div>:<div className="b-cover"><img src={coverOf(a)} alt={a.cover_url?a.cover_alt||a.title:''} fetchPriority="high" decoding="async"/></div>}
   <div className="b-grid">{parts.length>2?<nav className="b-toc" aria-label="In this story"><h2>In this story</h2><ol>{parts.map(h=><li key={h.id}><a href={'#'+h.id}>{h.text.replace(/[*_`]/g,'')}</a></li>)}</ol></nav>:null}
    <div className="rt"><RichText text={body}/>{more.length?<div className={more.length>1?`rt-gallery rt-gallery--${Math.min(more.length,4)}`:undefined}>{more.map((src,i)=><figure key={src}><img src={src} alt={`${a.title}, picture ${i+(lead?1:2)}`} loading="lazy" decoding="async"/></figure>)}</div>:null}</div>
    <footer className="b-end">{topics.length?<ul className="k-topics">{topics.map(t=><li key={t}><Link href={topicPath(t)}>{t}</Link></li>)}</ul>:null}<ArticleActions slug={a.slug} title={a.title} initialLikes={Number(a.likes)||0}/></footer>

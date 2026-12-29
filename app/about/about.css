@@ -1,0 +1,39 @@
+/* Three loose things become one screen. The scroll moves them; without scroll timelines they lie around the finished phone. */
+.a-gather{background:#fff;padding:clamp(60px,9vw,120px) 0}
+.a-gather .k-wrap{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(24px,4vw,70px);align-items:center}
+.a-say h2{font:900 clamp(30px,3.7vw,54px)/1.05 var(--display);letter-spacing:-.018em;margin:0 0 18px;text-wrap:balance}.a-say p{margin:0;max-width:33em}
+.a-table{--u:min(1.12svh,.8vw,9.6px);position:relative;display:grid;place-items:center;min-height:calc(var(--u)*76)}
+.a-loose{position:absolute;filter:drop-shadow(0 14px 18px #4a2a1a2e)}
+.a-paper{width:calc(var(--u)*36);height:auto;left:-1%;top:2%;transform:rotate(-7deg)}
+.a-note{width:calc(var(--u)*22);height:auto;left:2%;bottom:5%;transform:rotate(5deg)}
+.a-talk{right:-1%;top:30%;display:grid;gap:calc(var(--u)*.9);width:calc(var(--u)*25);font-size:max(13px,calc(var(--u)*1.6));line-height:1.35}.a-talk p{margin:0;justify-self:start;background:#E7F0E6;border-radius:14px 14px 14px 4px;padding:.65em 1em}.a-talk p:nth-child(2){justify-self:end;background:#D8E8EA}.a-talk p:nth-child(3){background:#F9E7D2;margin-left:12%}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+ .a-gather{height:330svh;padding:0;view-timeline:--gather block;overflow:clip}
+ .a-stage{position:sticky;top:0;height:100svh;display:grid;align-items:center;overflow:clip}
+ .a-loose,.a-gather .g{animation:linear both;animation-timeline:--gather;animation-range:contain 0% contain 100%}
+ .a-paper{animation-name:a-paper}.a-talk{animation-name:a-talk}.a-note{animation-name:a-note}
+ .a-gather .g-1{animation-name:g-1}.a-gather .g-2{animation-name:g-2}.a-gather .g-3{animation-name:g-3}
+}}
+@keyframes a-paper{0%{transform:rotate(-7deg)}10%{transform:rotate(-7deg)}30%{transform:translate(calc(var(--u)*17),calc(var(--u)*12)) rotate(0) scale(.5);opacity:1}35%,100%{transform:translate(calc(var(--u)*17),calc(var(--u)*13)) scale(.3);opacity:0}}
+@keyframes a-talk{0%,37%{transform:none}57%{transform:translate(calc(var(--u)*-22),calc(var(--u)*1)) scale(.55);opacity:1}62%,100%{transform:translate(calc(var(--u)*-22),calc(var(--u)*1)) scale(.3);opacity:0}}
+@keyframes a-note{0%,64%{transform:rotate(5deg)}82%{transform:translate(calc(var(--u)*22),calc(var(--u)*-15)) rotate(0) scale(.6);opacity:1}87%,100%{transform:translate(calc(var(--u)*22),calc(var(--u)*-16)) scale(.3);opacity:0}}
+@keyframes g-1{0%,27%{opacity:.16;transform:scale(.97)}36%,100%{opacity:1;transform:none}}
+@keyframes g-2{0%,54%{opacity:.16;transform:scale(.97)}63%,100%{opacity:1;transform:none}}
+@keyframes g-3{0%,79%{opacity:.16;transform:scale(.97)}88%,100%{opacity:1;transform:none}}
+
+.a-place{height:min(76svh,56vw);overflow:hidden;background:var(--wash)}.a-place img{display:block;width:100%;height:124%;object-fit:cover;margin-top:-12%}
+.a-kept{overflow:clip;background:var(--wash);padding:clamp(70px,10vw,150px) 0}.a-kept h2{font:600 clamp(18px,1.55vw,22px)/1.4 var(--text);margin:0 0 clamp(20px,3vw,40px);color:var(--quiet)}
+.a-kept ul{list-style:none;margin:0;padding:0}.a-kept li{padding:clamp(18px,2.4vw,34px) 0}.a-kept strong{display:block;font:900 clamp(34px,5.6vw,84px)/1.02 var(--display);letter-spacing:-.024em;max-width:14em;text-wrap:balance}.a-kept li p{font-size:clamp(17px,1.5vw,21px);margin:12px 0 0;color:var(--quiet)}
+.a-next{margin:clamp(28px,4vw,56px) 0 0}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+ .a-place img{animation:a-drift linear both;animation-timeline:view();margin-top:0}
+ .a-kept li{animation:a-lit linear both;animation-timeline:view();animation-range:cover 8% cover 46%}
+}}
+@keyframes a-drift{from{transform:translate3d(0,-19%,0)}to{transform:none}}
+@keyframes a-lit{from{opacity:.14;transform:translate3d(7vw,0,0)}to{opacity:1;transform:none}}
+@media(max-width:860px){
+ .a-gather .k-wrap{grid-template-columns:1fr;gap:18px}.a-table{--u:min(.86svh,1.72vw,8.4px);min-height:calc(var(--u)*70)}
+ .a-paper{left:-5%;top:3%;width:calc(var(--u)*33)}.a-note{left:-3%;bottom:0}.a-talk{right:-3%;top:34%;width:calc(var(--u)*24)}
+ .a-say h2{font-size:clamp(25px,7.2vw,36px);margin-bottom:8px}.a-say p{font-size:15.500px;line-height:1.5}
+}
+@media(max-width:860px){@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.a-stage{padding-top:62px;align-content:center}.a-table{--u:min(.76svh,1.72vw,8.4px)}}}}
