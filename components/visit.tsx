@@ -1,9 +1,9 @@
 "use client";
 import {useEffect,useRef} from 'react';
-import {usePathname} from 'next/navigation';
+import {usePath} from './use-path';
 /** Counts one visit per page, without a cookie and without anything that names the visitor. */
 export function Visit(){
- const path=usePathname(),seen=useRef('');
+ const path=usePath(),seen=useRef('');
  useEffect(()=>{
   if(!path||seen.current===path||/^\/(?:account|agents\/dashboard|agents\/payouts)/.test(path)||['localhost','127.0.0.1'].includes(location.hostname))return;
   const inside=Boolean(seen.current);seen.current=path;
