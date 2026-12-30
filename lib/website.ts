@@ -1,5 +1,5 @@
 import {cache} from 'react';
-export const site='https://kampusone.app';
+export const site='https://www.kampusone.app';
 export const apiOrigin=process.env.KAMPUSONE_API_ORIGIN??'https://platformp.divine-haze-54eb.workers.dev';
 export type WebsiteConfig={waitlistEnabled:boolean;waitlistAcademicContextReady?:boolean;iosUrl:string;playStoreUrl:string;android:{version:string;sizeBytes:number;sha256:string;url:string}|null};
 /** Newer fields are optional: an article written before they existed still opens. */
