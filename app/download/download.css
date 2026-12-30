@@ -18,3 +18,11 @@
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.d-stand>.show{animation:d-rise linear both;animation-timeline:view();animation-range:entry 10% cover 46%}.d-steps li:nth-child(2) .show{--from:58%}.d-steps li:nth-child(3) .show{--from:74%}.d-steps li:nth-child(4) .show{--from:90%}}}
 @keyframes d-rise{from{transform:translate3d(0,var(--from,42%),0)}to{transform:none}}
 @media(max-width:960px){.d-steps ol{--u:min(2.05vw,8.4px);width:100%;padding:0 22px 8px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(76vw,330px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:22px;gap:14px}.d-steps li{scroll-snap-align:start}.d-stand>.show{animation:none!important}}
+.d-steps .k-wrap h2,.g-list .k-wrap h2,.d-steps ol h3{font-weight:400;letter-spacing:-.055em}
+.d-steps .k-wrap h2{max-width:none}
+.d-steps ol li:nth-child(n) .d-stand{background:linear-gradient(145deg,#f1dfc8,#d9855f);border-radius:24px}
+.d-steps ol li:nth-child(even) .d-stand{background:linear-gradient(145deg,#c35d38,#7e331f)}
+.d-steps .d-stand img{display:block;width:82%;height:auto;border-radius:22px;border:5px solid #201915;transition:transform .3s}
+.d-steps a:hover img{transform:translateY(-10px)}
+.d-steps a p{font-size:16px;line-height:1.5;margin:8px 0}
+.g-list .k-button{border-radius:60px}

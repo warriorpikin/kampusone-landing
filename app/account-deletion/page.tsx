@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 
-export const metadata:Metadata={title:'Delete your KampusOne account'};
+export const metadata:Metadata={alternates:{canonical:'/account-deletion'},title:'Delete your KampusOne account'};
 export default function AccountDeletion(){
   return <article className="article-shell legal">
     

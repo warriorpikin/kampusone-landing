@@ -6,7 +6,7 @@ import { AgentsWelcome } from "@/components/agents-welcome";
 import { site } from "@/lib/website";
 
 const description = "Sell to students, teach a course or deliver orders on your campus with KampusOne. Apply with one account.";
-export const metadata: Metadata = { title: "Sell, teach or deliver on campus", description, alternates: { canonical: site + "/agents" }, openGraph: { url: site + "/agents", title: "Work with your campus", description, images: ["/og.jpg"] } };
+export const metadata: Metadata = { title: "Sell, teach or deliver on campus", description, alternates: { canonical: site + "/agents" }, openGraph: { url: site + "/agents", title: "Work with your campus", description, images: ["/kampusone-share.jpg"] } };
 
 export default function AgentsPage() {
   return (

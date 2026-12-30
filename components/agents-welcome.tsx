@@ -1,18 +1,93 @@
-import Link from 'next/link';
-import type {ReactNode} from 'react';
-import {Rider} from './day/campus';
-import {Delivery,Lesson,Shop} from './day/moments';
-import {Phone} from './day/phone';
-import {Scene} from './scene';
-import {Show} from './show';
-import '@/app/documentation/help.css';
-import './agents-welcome.css';
-const roles:{id:string;title:string;time:string;dark?:boolean;screen:ReactNode;text:string;points:string[]}[]=[
- {id:'sell',title:'Sell',time:'12:31',screen:<Shop/>,text:'Your shop, on every phone on campus.',points:['Add photos, a description, the price and how many you have.','Students order and pay in the app.','A campus rider can bring it to the hall.']},
- {id:'teach',title:'Teach',time:'16:20',dark:true,screen:<Lesson/>,text:'Put what you explain well where your whole level can find it.',points:['Upload videos and notes, free or paid.','A paid video opens only for the student who bought it.','Take bookings for a lesson with you.']},
- {id:'deliver',title:'Deliver',time:'12:44',screen:<Delivery/>,text:'You know the short cuts. Use them.',points:['See where to pick up and which hall it goes to.','The campus map shows the way.','The student follows the order until it is there.']},
+"use client";
+import { useEffect, useState } from "react";
+import { Action, Arrow } from "./buttons";
+import { Delivery, Lesson, Shop } from "./day/moments";
+import { Phone } from "./day/phone";
+import { Show } from "./show";
+import styles from "./agents-welcome.module.css";
+
+const roles = [
+  { id: "sell", title: "Sell", time: "12:31", screen: <Shop />, text: "Open a campus shop. Add photos and prices, track orders and arrange pickup or delivery." },
+  { id: "teach", title: "Teach", time: "16:20", screen: <Lesson />, text: "Turn a hard topic into a tutorial. Share notes, publish videos and take bookings from students." },
+  { id: "deliver", title: "Deliver", time: "12:44", screen: <Delivery />, text: "Pick up an order at a campus shop. Follow the route to the student and confirm the handover." },
 ];
-/** What visitors read before they sign in to apply. */
-export function AgentsWelcome(){const enter=(to:string)=>`${to}?next=${encodeURIComponent('/agents')}`;return <div className="w-agents"><Scene place="shops" hour="day" crossing={<Rider/>}><h1>Work with your campus.</h1><p>Sell, teach or deliver. You apply with your KampusOne account.</p><div className="k-actions"><Link className="k-button" href={enter('/signup')}>Create an account</Link><Link className="k-button k-button-quiet" href={enter('/signin')}>Sign in</Link></div></Scene>
- <div className="h-page"><div className="k-wrap">{roles.map(role=><section className="h-guide" id={role.id} key={role.id}><div className="h-words"><h2>{role.title}</h2><p className="w-lead">{role.text}</p><ul>{role.points.map(point=><li key={point}>{point}</li>)}</ul></div><div className="h-view"><Show><Phone time={role.time} dark={role.dark}>{role.screen}</Phone></Show></div></section>)}
-  <section className="h-end"><h2>Three steps to start</h2><ol className="w-steps"><li>Sign in and choose vendor, tutor or rider.</li><li>Fill in the application and confirm who you are.</li><li>We check it and tell you in the app and by email.</li></ol><div className="k-actions"><Link className="k-button" href={enter('/signin')}>Apply</Link><Link className="k-button k-button-outline" href="/contact">Ask us first</Link></div></section></div></div></div>;}
+const steps = [
+  ["Sign in.", "Use the same email or Google account you use in the app. New here? Create your account first."],
+  ["Choose a role.", "Confirm your campus, tell us what you do and add the documents for your role."],
+  ["Submit for review.", "Check your application status here. Once approved, open your dashboard to get started."],
+];
+
+export function AgentsWelcome() {
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const role = roles[index];
+  useEffect(() => {
+    function selectHash() {
+      const next = roles.findIndex(item => window.location.hash === "#" + item.id);
+      if (next !== -1) { setPlaying(false); setIndex(next); }
+    }
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function preference() { if (media.matches) setPlaying(false); }
+    queueMicrotask(() => { selectHash(); preference(); });
+    window.addEventListener("hashchange", selectHash);
+    media.addEventListener("change", preference);
+    return () => {
+      window.removeEventListener("hashchange", selectHash);
+      media.removeEventListener("change", preference);
+    };
+  }, []);
+  useEffect(() => {
+    if (!playing) return;
+    const interval = setInterval(() => {
+      if (!document.hidden) setIndex(i => (i + 1) % roles.length);
+    }, 7200);
+    return () => clearInterval(interval);
+  }, [playing]);
+  const enter = (path: string) => path + "?next=%2Fagents";
+
+  return <div className={styles.wrap}>
+    <section className={styles.hero} aria-label="KampusOne agents">
+      <div className={styles.intro}>
+        <p className={styles.label}>KampusOne agents</p>
+        <h1>Work with<br /><span>your campus.</span></h1>
+        <div className={styles.tabs} aria-label="Explore agent roles" role="group">
+          {roles.map((item, i) => (
+            <button key={item.id} type="button" aria-pressed={i === index}
+              onClick={() => { setPlaying(false); setIndex(i); }}>
+              {item.title}
+            </button>
+          ))}
+        </div>
+        <p className={styles.detail} aria-live={playing ? "off" : "polite"}>{role.text}</p>
+        <div className="go-row">
+          <Action href={enter("/signin")}>Sign in to apply</Action>
+          <Action href={enter("/signup")} secondary>Create account</Action>
+        </div>
+      </div>
+      <div className={styles.demo} data-role={role.id}>
+        <div className={styles.track} aria-hidden="true"></div>
+        <Show key={role.id} className={styles.device}>
+          <Phone time={role.time} dark={index === 1}>{role.screen}</Phone>
+        </Show>
+        <div className={styles.controls}>
+          <span>0{index + 1} / 03</span>
+          <button type="button" aria-label={playing ? "Pause role previews" : "Play role previews"} onClick={() => setPlaying(!playing)}>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d={playing ? "M5 3h3v14H5zm7 0h3v14h-3z" : "M6 3v14l11-7z"} />
+            </svg>
+          </button>
+          <button type="button" aria-label="Next role" onClick={() => { setPlaying(false); setIndex((index+1)%roles.length); }}><Arrow /></button>
+        </div>
+      </div>
+    </section>
+    <section data-night-surface="" className={styles.start}>
+      <div>
+        <h2>How to apply.</h2>
+        <ol>{steps.map(([title, text], i) => <li key={title}>
+          <span>0{i + 1}</span><h3>{title}</h3><p>{text}</p>
+        </li>)}</ol>
+        <div className="go-row"><Action href={enter("/signin")}>Get started</Action><Action href="/contact" secondary>Ask a question</Action></div>
+      </div>
+    </section>
+  </div>;
+}

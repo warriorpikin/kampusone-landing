@@ -12,7 +12,7 @@ async function stories(params:Props['params']){
  return name?{name,topics,list:all.filter(a=>[a.category,...(a.tags??[])].some(t=>t&&sameTopic(t,slug)))}:null;
 }
 const title=(name:string)=>name[0]!.toUpperCase()+name.slice(1);
-export async function generateMetadata({params}:Props):Promise<Metadata>{const found=await stories(params);if(!found)return {title:'Blog'};const url=site+topicPath(found.name),description=`KampusOne stories about ${found.name.toLowerCase()} for students in Nigerian universities.`;return {title:title(found.name),description,alternates:{canonical:url},openGraph:{type:'website',url,title:title(found.name)+' | KampusOne blog',description,images:['/og.jpg']},...(found.list.length<2?{robots:{index:false,follow:true}}:{})};}
+export async function generateMetadata({params}:Props):Promise<Metadata>{const found=await stories(params);if(!found)return {title:'Blog'};const url=site+topicPath(found.name),description=`KampusOne stories about ${found.name.toLowerCase()} for students in Nigerian universities.`;return {title:title(found.name),description,alternates:{canonical:url},openGraph:{type:'website',url,title:title(found.name)+' | KampusOne blog',description,images:['/kampusone-share.jpg']},...(found.list.length<2?{robots:{index:false,follow:true}}:{})};}
 export default async function Topic({params}:Props){
  const found=await stories(params);if(!found)notFound();
  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:ld({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home',site],['Blog',site+'/blog'],[title(found.name),site+topicPath(found.name)]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))})}}/>

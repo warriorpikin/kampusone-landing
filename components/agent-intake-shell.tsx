@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { usePortalAuth } from "./auth-provider";
@@ -23,16 +22,7 @@ export function AgentIntakeShell({
   return (
     <div className={styles.root}>
       <header className={styles.siteHeader}>
-        <Link href="/agents" aria-label="KampusOne agents home">
-          <Image
-            src="/assets/brand/KampusOne_horizontal_ink.svg"
-            alt="KampusOne"
-            width={180}
-            height={44}
-            priority
-            className={styles.logo}
-          />
-        </Link>
+        <strong className={styles.kicker}>Your agent account</strong>
         <nav aria-label="Your agent account" className={styles.accountNav}>
           <Link href="/agents">Applications</Link>
           {approved && (
@@ -64,7 +54,7 @@ export function AgentIntakeShell({
           </button>
         </nav>
       </header>
-      <main className={styles.main}>
+      <section className={styles.main}>
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -77,7 +67,7 @@ export function AgentIntakeShell({
           <small className={styles.accountEmail}>{user?.email}</small>
         </header>
         {children}
-      </main>
+      </section>
     </div>
   );
 }
