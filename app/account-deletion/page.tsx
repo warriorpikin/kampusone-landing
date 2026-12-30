@@ -13,7 +13,7 @@ export default function AccountDeletion(){
       <p>If you cannot access your registered email, contact the same support address and explain the access issue so we can help verify ownership.</p>
     </section>
     <section><h2>Delete through your account</h2>
-      <p>In KampusOne, open Account ownership → Delete account. Request the confirmation code, enter the code sent to your email, type DELETE and confirm. You can also use the website after signing in.</p>
+      <p>In KampusOne, open Account ownership and select Delete account. Request the confirmation code, enter the code sent to your email, type DELETE and confirm. You can also use the website after signing in.</p>
       <a className="text-link" href="https://mobile.kampusone.app/delete-account">Open account deletion on the web</a>
     </section>
     <section><h2>What happens to your data</h2>

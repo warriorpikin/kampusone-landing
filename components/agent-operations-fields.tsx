@@ -95,11 +95,15 @@ export function AgentOperationsFields({
   value,
   onChange,
   errors = {},
+  screen,
+  example = "e.g. Fresh meals, groceries or printing",
   offerLabel = "What products or services do you offer?",
 }: {
   value: AgentOperations;
   onChange(value: AgentOperations): void;
   errors?: Record<string, string>;
+  screen: string;
+  example?: string;
   offerLabel?: string;
 }) {
   const update = (key: keyof AgentOperations, answer: string | string[]) =>
@@ -111,7 +115,7 @@ export function AgentOperationsFields({
       </span>
     ) : null;
   const multi = (key: "serviceDays" | "fulfilmentMethods", label: string) => (
-    <fieldset className={styles.optionField}>
+    <fieldset>
       <legend>{label}</legend>
       <div className={styles.chipOptions}>
         {operationChoices[key].map((choice) => (
@@ -161,50 +165,62 @@ export function AgentOperationsFields({
   );
   return (
     <div className={styles.operations}>
-      <label>
-        {offerLabel}
-        <input
-          value={value.primaryOffer}
-          maxLength={200}
-          placeholder="e.g. Fresh meals, groceries or printing"
-          onChange={(event) => update("primaryOffer", event.target.value)}
-          aria-invalid={Boolean(errors.primaryOffer)}
-        />
-        {error("primaryOffer")}
-      </label>
-      {select("joiningReason", "What brings you to KampusOne?")}
-      {multi("serviceDays", "When are you available?")}
-      <fieldset className={styles.optionField}>
-        <legend>Service hours</legend>
-        <div className={styles.hours}>
+      {screen === "offer" && (
+        <>
           <label>
-            From
+            {offerLabel}
             <input
-              type="time"
-              value={value.openingTime}
-              onChange={(event) => update("openingTime", event.target.value)}
+              value={value.primaryOffer}
+              maxLength={200}
+              placeholder={example}
+              onChange={(event) => update("primaryOffer", event.target.value)}
+              aria-invalid={Boolean(errors.primaryOffer)}
             />
+            {error("primaryOffer")}
           </label>
-          <label>
-            To
-            <input
-              type="time"
-              value={value.closingTime}
-              onChange={(event) => update("closingTime", event.target.value)}
-            />
-          </label>
+          {select("joiningReason", "What brings you to KampusOne?")}
+        </>
+      )}
+      {screen === "availability" && (
+        <>
+          {multi("serviceDays", "When are you available?")}
+          {multi("fulfilmentMethods", "How will students get your service?")}
+        </>
+      )}
+      {screen === "hours" && (
+        <fieldset>
+          <legend>Service hours</legend>
+          <div className={styles.hours}>
+            <label>
+              From
+              <input
+                type="time"
+                value={value.openingTime}
+                onChange={(event) => update("openingTime", event.target.value)}
+              />
+            </label>
+            <label>
+              To
+              <input
+                type="time"
+                value={value.closingTime}
+                onChange={(event) => update("closingTime", event.target.value)}
+              />
+            </label>
+          </div>
+          <small className="field-help">
+            Use your campus time zone. A closing time before opening
+            means overnight service.
+          </small>
+          {error("serviceHours")}
+        </fieldset>
+      )}
+      {screen === "support" && (
+        <div className={styles.twoColumns}>
+          {select("supportChannel", "Customer support")}
+          {select("responseTime", "Usual response time")}
         </div>
-        <small className="field-help">
-          Times use your campus local time. A closing time before opening means
-          overnight service.
-        </small>
-        {error("serviceHours")}
-      </fieldset>
-      {multi("fulfilmentMethods", "How will customers receive your service?")}
-      <div className={styles.twoColumns}>
-        {select("supportChannel", "Customer support")}
-        {select("responseTime", "Usual response time")}
-      </div>
+      )}
     </div>
   );
 }

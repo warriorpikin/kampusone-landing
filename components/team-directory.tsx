@@ -1,10 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import type { Person } from "@/lib/team";
-import { Arrow } from "./buttons";
 import styles from "./team.module.css";
 
-const number = (index: number) => String(index + 1).padStart(2, "0");
 
 function Portrait({ person, eager }: { person: Person; eager: boolean }) {
   const [failed, setFailed] = useState(false);
@@ -51,22 +49,23 @@ export function TeamDirectory({ people, page }: { people: Person[]; page: boolea
           <Portrait person={person} eager={page && i === 0} />
         </div>)}
       </div>
-      {people.length > 1 && <div className={styles.controls}>
-        <button type="button" aria-label="Previous team member" onClick={() => move(-1)}><Arrow back /></button>
-        <span aria-live="polite" aria-atomic="true"><span className={styles.sr}>{current.name}, {current.role}. </span>{number(active)} / {number(people.length - 1)}</span>
-        <button type="button" aria-label="Next team member" onClick={() => move(1)}><Arrow /></button>
-      </div>}
+      <span className={styles.sr} aria-live="polite" aria-atomic="true">{current.name}, {current.role}.</span>
     </div>
-    <ol aria-label="Team members" className={styles.roster}>
+    <ol aria-label="Team members" className={styles.roster} onKeyDown={e=>{
+     const delta=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;
+     if(!delta)return;
+     e.preventDefault();
+     const list=Array.from(e.currentTarget.querySelectorAll('button'));
+     const target=(list.indexOf(e.target as HTMLButtonElement)+delta+list.length)%list.length;
+     list[target]?.focus({preventScroll:true});choose(target);
+    }}>
       {people.map((person, i) => <li key={person.id}>
         <button type="button" onClick={() => choose(i)} aria-pressed={i === active} className={styles.profile}>
-          <span className={styles.index} aria-hidden="true">{number(i)}</span>
           <span className={styles.details}>
             <span className={styles.name}>{person.name}</span>
             <span className={styles.role}>{person.role}</span>
             {person.bio && <span className={styles.about} aria-hidden={i !== active}><span>{person.bio}</span></span>}
           </span>
-          <span className={styles.arrow}><Arrow /></span>
         </button>
       </li>)}
     </ol>

@@ -201,7 +201,7 @@ const date = (value: string | null) =>
         dateStyle: "medium",
         timeStyle: "short",
       }).format(new Date(value))
-    : "—";
+    : "Not set";
 
 export function AgentDashboard() {
   const [view, setView] = useState<View>("overview");

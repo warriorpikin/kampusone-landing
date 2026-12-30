@@ -4,7 +4,8 @@ import {HelpButton} from './plans';
 
 const topics=[
  {title:'Getting started',items:[
- ['What is KampusOne?','KampusOne is an all in one student app for Nigerian universities. It started at the University of Benin. You can plan your timetable, study with Kira, find lecture halls and connect with students on your campus.','home'],
+ ['What is KampusOne?','KampusOne brings classes, AI study tools, student communities and campus shopping together in one app. It’s designed for students at universities, polytechnics, colleges of education and other tertiary institutions around the world.','home'],
+ ['Is KampusOne available at my institution?','We started at the University of Benin in Nigeria. We’re expanding campus by campus. Check the list of institutions when you set up your student profile. Maps, groups and local services depend on your campus.','student-setup'],
  ['Can I use KampusOne on an iPhone?','Open mobile.kampusone.app in Safari. You can use the same account on Android and in your browser. Check Download for the latest app releases.','download'],
  ['How do I sign in with Google?','Choose Sign in, then Continue with Google. Choose the email tied to your KampusOne account. You can also sign in with email. Apple sign in is coming later.','sign-in'],
  ['I haven’t received my email code. What can I do?','Check the email address on the verification screen, then look in Spam or Junk. Wait for the resend timer to finish and request a new code. Use the most recent code.','verify-email']
@@ -29,7 +30,7 @@ export function FAQ({standalone=false}:{standalone?:boolean}){
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:ld({'@context':'https://schema.org','@type':'FAQPage',mainEntity:topics.flatMap(t=>t.items.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}})))})}}/>
   <p className="eyepoint">FAQ</p>
   <Title className="section-say" id="faq-heading">Your questions. <span>Our answers.</span></Title>
-  <div className="sheet-grid"><div>{topics.map(({title,items})=><div className="faq-group" key={title}><h3>{title}</h3>{items.map(([q,a,href])=><details key={q} name="help"><summary>{q}</summary><p>{a}</p><Link href={'/docs/'+href}>Read the guide ↗</Link></details>)}</div>)}</div>
+  <div className="sheet-grid"><div>{topics.map(({title,items})=><div className="faq-group" key={title}><h3>{title}</h3>{items.map(([q,a,href])=><details key={q} name="help"><summary>{q}</summary><p>{a}</p><Link href={'/docs/'+href}>Read the guide</Link></details>)}</div>)}</div>
    <aside className="plan-review support-note"><img src="/brand/symbol.svg" alt="" width="75" height="60"/><h3>Another question?<br/><span>Ask about KampusOne.</span></h3><HelpButton/><p>For account or order issues, <Link href="/contact">contact our team</Link>.</p></aside>
   </div>
  </div></section>

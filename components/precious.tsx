@@ -19,26 +19,34 @@ export function Precious(){
   let handle=0,inside=false;
   function paint(){
    handle=0;
-   if(!inside||reduced.matches)return;
+   if(reduced.matches){
+    scene.removeAttribute('style');
+    scene.removeAttribute('data-arrived');
+    return;
+   }
+   if(!inside)return;
    const r=section.getBoundingClientRect(),f=range(-r.top/Math.max(r.height-scene.offsetHeight,1));
    const put=(key:string,n:number)=>scene.style.setProperty('--'+key,String(n));
-   const crack=curve(.095,.235,f),fall=curve(.22,.72,f),suck=curve(.63,.815,f),light=curve(.79,.912,f);
+   const crack=curve(.10,.193,f),fall=curve(.25,.72,f),suck=curve(.63,.815,f),light=curve(.79,.912,f);
    scene.toggleAttribute('data-arrived',f>.89);put('crack',crack);put('fall',fall);put('suck',suck);
-   put('pose',curve(.17,.22,f));put('dissolve',curve(.24,.41,f));
-   put('speech',curve(.24,.35,f)*(1-curve(.57,.705,f)));
+   put('fracture',curve(.04,.133,f));put('sink',curve(.161,.251,f));put('plunge',curve(.225,.326,f));
+   put('pose',curve(.265,.358,f));put('dissolve',curve(.258,.318,f));
+   put('speech',curve(.31,.385,f)*(1-curve(.57,.705,f)));
    put('door',curve(.45,.68,f));put('light',light);put('reveal',curve(.89,.975,f));
-   put('flow',Math.sin(f*20));put('fade',curve(.08,.15,f));
+   put('flow',Math.sin(f*20));put('fade',curve(.11,.20,f));
    for(const [i,el] of trail.entries()){
     const t=(i/20+f*1.83)%1,z=t*t;
     el.style.transform='translate(-50%,-50%) translateY('+(-27+119*z)+'svh) scale('+(z*2.6+.03)+')';
     el.style.opacity=String(curve(0,.2,t)*.58);
    }
    for(const [i,el] of debris.entries()){
-    const a=i*2.399, distance=(i%7+4)*crack;
-    el.style.transform='translate(-50%,-50%) translate('+Math.cos(a)*distance*6+'vw,'+(Math.sin(a)*distance*4-fall*73)+'svh) rotate('+a*crack*40+'deg) scale('+(1+crack*(i%3))+')';
+    const a=i*2.399, k=curve(.12+(i%6)*.007,.37+(i%6)*.014,f);
+    const width=(13+i%8*2)*Math.cos(a),lift=(8+i%9*2);
+    el.style.opacity=String(curve(.013,.24,k)*(1-curve(.65,1,k)));
+    el.style.transform='translate(-50%,-50%) translate('+(width*(.4+k))+'vw,'+(Math.sin(a)*4-lift*4*k*(1-k)+8*k)+'svh) rotate('+a*k*62+'deg) scale('+(.42+k*(i%3))+')';
    }
    for(const [i,el] of props.entries()){
-    const a=i*2.399+f*.95, inView=curve(.19+(i%6)*.038,.42+(i%6)*.033,f);
+    const a=i*2.399+f*.95, inView=curve(.28+(i%6)*.024,.438+(i%6)*.028,f);
     const fold=curve(.575+i*.006,.755+i*.005,f);
     const d=(1-fold)*(1.38-inView*.38);
     const x=(Math.cos(a)*(26+((i*17)%23))+Math.sin(i+f*22)*5)*d;
@@ -47,7 +55,7 @@ export function Precious(){
     el.style.opacity=String(inView);
    }
   }
-  function schedule(){if(!handle&&inside)handle=requestAnimationFrame(paint)}
+  function schedule(){if(!handle&&(inside||reduced.matches))handle=requestAnimationFrame(paint)}
   const io=new IntersectionObserver(([e])=>{inside=e.isIntersecting;schedule()},{rootMargin:'50% 0px'});
   io.observe(section);addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);reduced.addEventListener('change',schedule);
   return ()=>{io.disconnect();cancelAnimationFrame(handle);removeEventListener('scroll',schedule);removeEventListener('resize',schedule);reduced.removeEventListener('change',schedule)};
@@ -57,16 +65,38 @@ export function Precious(){
    <div className="drop-scene" aria-hidden="true">
     <div className="road">{path.map(i=><i key={i} className="path-step"/>)}</div>
     <div className="door"><img alt="" src="/assets/brand/K1_symbol_white.svg" width="180" height="144"/></div>
-    <div className="horizon"><div/><div/></div>
-    <div className="crater"><svg viewBox="0 0 800 220" preserveAspectRatio="none"><path d="M0 124 153 101 111 76 280 85 248 12 361 78 419 32 474 76 665 35 589 90 800 75 648 134 688 169 508 140 559 217 383 157 310 196 265 156 45 178 169 138Z" fill="#150f0e"/></svg></div>
+    <div className="surface">
+     <div className="horizon"/>
+     <div className="fissures"><svg viewBox="0 0 800 200" preserveAspectRatio="none" stroke="#28140f" strokeWidth="1.8" fill="none">
+       {['400 102 300 89 232 94 217 73 158 77 126 62 52 59','400 92 344 71 299 66 318 52 271 45 266 23 193 11','390 92 454 74 489 77 500 61 553 58 542 44 633 33 608 20 665 4','392 99 525 104 596 88 621 95 704 78 758 80 793 66','404 104 474 116 508 137 552 132 587 153 595 147 650 176 715 182','400 109 332 123 310 150 222 154 236 173 169 178 122 197','398 104 220 119 202 111 132 127 69 123 16 151','400 99 409 139 447 159 423 182 455 200'].map(d=><path key={d} d={'M'+d} pathLength="1"/>)}
+       <g strokeWidth=".95">
+       {['302 89 280 81 253 82 241 74 197 73','217 73 217 54 172 45 161 34','299 66 265 59 212 63 197 59 155 54','489 77 502 84 553 75 599 74','553 58 582 48 621 49 630 43 655 42','621 95 655 105 704 101 738 111','508 137 529 148 551 160 553 182','310 150 258 164 267 175 233 188 229 200','222 154 203 142 164 147 139 137 92 149','409 139 370 156 355 178 309 182 282 199','318 52 381 41 376 31 397 22 387 17'].map(d=><path key={d} d={'M'+d} pathLength="1"/>)}
+       </g>
+     </svg></div>
+     <div className="crater"><svg viewBox="0 0 800 220" preserveAspectRatio="none">
+      <path d="M16 100 93 76 83 62 186 65 230 27 268 38 319 4 371 22 459 7 507 39 613 30 590 52 694 59 712 77 790 96 726 121 751 143 625 159 592 185 534 177 461 209 406 192 309 213 269 181 178 186 196 167 91 159 123 137 36 131 62 119Z" fill="#663522"/>
+      <path d="M93 76 123 100 214 102 186 65 233 27 245 67 281 87 268 38 319 4 371 22 371 80 459 7 484 64 507 39 613 30 572 77 590 52 694 59 633 110 790 96 726 121 402 139 16 100Z" fill="#381f17"/>
+      <path d="M16 100 123 100 214 91 233 65 291 72 344 50 417 67 496 64 558 90 631 74 676 100 790 96 726 121 751 143 625 159 592 185 534 177 461 209 406 192 309 213 269 181 178 186 196 167 91 159 123 137 36 131 62 119Z" fill="#1c1512"/>
+     </svg></div>
+     <div className="lost-books"><PrintObject index={8}/></div>
+     <div className="catchment"><div className="stand">
+      <img width="1122" height="1402" alt="" src="/campus/balance.webp"/>
+      <div className="escaping-ticket"><svg viewBox="0 0 102 50">
+        <path d="M2 2H100V19a6 6 0 0 0 0 12V48H2V31a6 6 0 0 0 0-12Z" fill="#ffdf9a" stroke="#3b241c" strokeWidth="2.5"/>
+        <path d="M71 2v46" stroke="#7c3123" strokeWidth="2" strokeDasharray="4 3"/>
+        <path d="M80 11v27m4-27v27m3-27v27m5-27v27" stroke="#48221c" strokeWidth="2"/>
+        <path fill="#ad4023" d="m34 6 5 12 14 1-11 9 4 13-12-7-12 7 4-13-11-9 14-1Z"/>
+      </svg></div>
+     </div></div>
+    </div>
     <div className="fracture">{pieces.map(i=><i key={i} className="shard"/>)}</div>
     <div className="props">{things.map((n,i)=><span key={i} className="prop"><PrintObject index={n}/></span>)}</div>
-    <div className="student stand"/><div className="student falling"/>
+    <div className="student falling"/>
    </div>
-   <div className="meet"><p className="eyepoint">Campus life</p><h2>Meet <br/>Precious.</h2><p>She has a lecture at nine, orders to deliver and a test tomorrow.</p></div>
+   <div className="meet"><h2>Meet <em>Precious.</em></h2><p>She has a lecture at nine, orders to deliver and a test tomorrow.</p></div>
    <p className="journey">Precious is on her way to becoming <span>a planned student.</span></p>
-   <div className="arrival"><h2>She found<br/>KampusOne.</h2><Action href="/download">Get the app</Action></div>
-   <a href="#features" className="skip-story">Skip story <span aria-hidden="true">↓</span></a>
+   <div className="arrival"><h2>She found <em>KampusOne.</em></h2><Action href="/download">Get the app</Action></div>
+   <a href="#features" className="skip-story">Skip story</a>
   </div>
  </section>
 }

@@ -106,7 +106,7 @@ const date = (value: string | null) =>
         dateStyle: "medium",
         timeStyle: "short",
       }).format(new Date(value))
-    : "—";
+    : "Not set";
 const label = (value: string) =>
   value
     .toLowerCase()

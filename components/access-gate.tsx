@@ -2,7 +2,7 @@
 import { usePathname } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 import { usePortalAuth } from "./auth-provider";
-import { AccountFrame, Arrow } from "./account-frame";
+import { AccountFrame } from "./account-frame";
 import { Action } from "./buttons";
 import styles from "./account.module.css";
 
@@ -12,7 +12,7 @@ export function AccessGate({ children, welcome }: { surface: "agents"; children:
   if (restoreError) return <AccountFrame>
     <h1>Check your account.</h1>
     <p role="alert">{restoreError}</p>
-    <div className={styles.links}><button className={styles.primary} onClick={() => void retryRestore()}>Try again <Arrow /></button></div>
+    <div className={styles.links}><button className={styles.primary} onClick={() => void retryRestore()}>Try again</button></div>
   </AccountFrame>;
   // Render the information page on the server, including before session restore.
   if (welcome && status !== "authenticated") return welcome;

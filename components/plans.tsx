@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {Action,Arrow} from './buttons';
+import {Action} from './buttons';
 import {askKira} from './header';
 
 const plans=[
@@ -36,8 +36,8 @@ export function Plans({standalone=false}:{standalone?:boolean}){
      <div className="review-total">{naira(plan.amount)} <small>{index===0?'per student each month':index===1?'to get started':'per month'}</small></div>
     </div>
     <Action href={index===1||plan.pending?'/download':'https://mobile.kampusone.app/ai-subscription'}>{plan.pending?'Get the free app':index===1?'Get started':'Open in KampusOne'}</Action>
-    <button type="button" className="quiet-ask" onClick={()=>askKira('How much is Kira?')}>Ask Kira about plans ↗</button>
+    <button type="button" className="quiet-ask" onClick={()=>askKira('How much is Kira?')}>Ask Kira about plans</button>
   </aside></div>
  </div></section>
 }
-export function HelpButton(){return <button className="go-link" onClick={()=>askKira()}><span><Arrow/></span><span>Ask Kira</span></button>}
+export function HelpButton(){return <button className="go-link" onClick={()=>askKira()}><span>Ask Kira</span></button>}

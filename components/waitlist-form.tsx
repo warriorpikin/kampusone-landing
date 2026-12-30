@@ -18,7 +18,7 @@ export function WaitlistForm({academicContextReady=false,initialPlatform='BOTH'}
   return <form className="form-stack" onSubmit={event=>void submit(event)}>
     <label>Full name<input name="name" autoComplete="name" required minLength={2} maxLength={120} disabled={busy}/></label>
     <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} disabled={busy}/></label>
-    <label>University <span className="fine">optional</span><input name="university" maxLength={180} disabled={busy}/></label>
+    <label>Institution <span className="fine">optional</span><input name="university" maxLength={180} disabled={busy}/></label>
     <fieldset disabled={busy||!academicContextReady} className="form-stack" style={{border:0,padding:0,margin:0,minWidth:0}}><legend className="fine">Your academic details · optional</legend>
     {!academicContextReady?<p className="fine">Academic details are being prepared. You can join with your name and email now.</p>:null}
     <div className="field-pair"><label>Faculty<input name="faculty" maxLength={180}/></label><label>Department<input name="department" maxLength={180}/></label></div>

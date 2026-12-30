@@ -1,93 +1,144 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Action, Arrow } from "./buttons";
-import { Delivery, Lesson, Shop } from "./day/moments";
-import { Phone } from "./day/phone";
-import { Show } from "./show";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { AgentPoster, RoleIcon, roles } from "./agent-illustrations";
 import styles from "./agents-welcome.module.css";
-
-const roles = [
-  { id: "sell", title: "Sell", time: "12:31", screen: <Shop />, text: "Open a campus shop. Add photos and prices, track orders and arrange pickup or delivery." },
-  { id: "teach", title: "Teach", time: "16:20", screen: <Lesson />, text: "Turn a hard topic into a tutorial. Share notes, publish videos and take bookings from students." },
-  { id: "deliver", title: "Deliver", time: "12:44", screen: <Delivery />, text: "Pick up an order at a campus shop. Follow the route to the student and confirm the handover." },
-];
-const steps = [
-  ["Sign in.", "Use the same email or Google account you use in the app. New here? Create your account first."],
-  ["Choose a role.", "Confirm your campus, tell us what you do and add the documents for your role."],
-  ["Submit for review.", "Check your application status here. Once approved, open your dashboard to get started."],
-];
 
 export function AgentsWelcome() {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
   const role = roles[index];
+  const gesture = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     function selectHash() {
-      const next = roles.findIndex(item => window.location.hash === "#" + item.id);
-      if (next !== -1) { setPlaying(false); setIndex(next); }
+      const next = roles.findIndex(
+        (item) => window.location.hash === "#" + item.hash,
+      );
+      if (next !== -1) setIndex(next);
     }
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function preference() { if (media.matches) setPlaying(false); }
-    queueMicrotask(() => { selectHash(); preference(); });
+    queueMicrotask(selectHash);
     window.addEventListener("hashchange", selectHash);
-    media.addEventListener("change", preference);
-    return () => {
-      window.removeEventListener("hashchange", selectHash);
-      media.removeEventListener("change", preference);
-    };
+    return () => window.removeEventListener("hashchange", selectHash);
   }, []);
-  useEffect(() => {
-    if (!playing) return;
-    const interval = setInterval(() => {
-      if (!document.hidden) setIndex(i => (i + 1) % roles.length);
-    }, 7200);
-    return () => clearInterval(interval);
-  }, [playing]);
-  const enter = (path: string) => path + "?next=%2Fagents";
 
-  return <div className={styles.wrap}>
-    <section className={styles.hero} aria-label="KampusOne agents">
-      <div className={styles.intro}>
-        <p className={styles.label}>KampusOne agents</p>
-        <h1>Work with<br /><span>your campus.</span></h1>
-        <div className={styles.tabs} aria-label="Explore agent roles" role="group">
-          {roles.map((item, i) => (
-            <button key={item.id} type="button" aria-pressed={i === index}
-              onClick={() => { setPlaying(false); setIndex(i); }}>
-              {item.title}
-            </button>
-          ))}
+  function rememberRole() {
+    // Keep only the choice across login. An existing application always wins.
+    try {
+      sessionStorage.setItem("kampusone:role", role.type);
+    } catch {
+      /* Browser storage may be disabled. */
+    }
+  }
+  function swipe(x: number, y: number) {
+    const start = gesture.current;
+    gesture.current = null;
+    if (
+      !start ||
+      Math.abs(x - start.x) < Math.max(36, Math.abs(y - start.y) * 1.6)
+    )
+      return;
+    setIndex((i) => (i + (x < start.x ? 1 : -1) + roles.length) % roles.length);
+  }
+  return (
+    <div className={styles.wrap}>
+      <section className={styles.hero} aria-label="KampusOne agents">
+        <div className={styles.intro}>
+          <div
+            className={styles.tabs}
+            role="group"
+            aria-label="Choose how to work on campus"
+          >
+            {roles.map((item, i) => (
+              <button
+                key={item.type}
+                type="button"
+                aria-pressed={i === index}
+                onClick={() => setIndex(i)}
+              >
+                <RoleIcon role={item} />
+                {item.title}
+              </button>
+            ))}
+          </div>
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className={styles.copy}
+            key={role.type}
+          >
+            <h1>
+              {role.heading} <em>{role.accent}</em>
+            </h1>
+            <p>{role.text}</p>
+          </div>
+          <div className={styles.links}>
+            <Link
+              className={styles.apply}
+              href="/signin?next=%2Fagents"
+              onClick={rememberRole}
+            >
+              Apply as a {role.name.toLowerCase()}
+            </Link>
+            <Link
+              className={styles.signup}
+              href="/signup?next=%2Fagents"
+              onClick={rememberRole}
+            >
+              Create account
+            </Link>
+          </div>
         </div>
-        <p className={styles.detail} aria-live={playing ? "off" : "polite"}>{role.text}</p>
-        <div className="go-row">
-          <Action href={enter("/signin")}>Sign in to apply</Action>
-          <Action href={enter("/signup")} secondary>Create account</Action>
+        <div
+          className={styles.showcase}
+          aria-label="Swipe to explore agent roles"
+          role="group"
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            gesture.current = { x: e.clientX, y: e.clientY };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerUp={(e) => {
+            if (e.isPrimary) swipe(e.clientX, e.clientY);
+          }}
+          onPointerCancel={() => {
+            gesture.current = null;
+          }}
+        >
+          <AgentPoster role={role} />
         </div>
-      </div>
-      <div className={styles.demo} data-role={role.id}>
-        <div className={styles.track} aria-hidden="true"></div>
-        <Show key={role.id} className={styles.device}>
-          <Phone time={role.time} dark={index === 1}>{role.screen}</Phone>
-        </Show>
-        <div className={styles.controls}>
-          <span>0{index + 1} / 03</span>
-          <button type="button" aria-label={playing ? "Pause role previews" : "Play role previews"} onClick={() => setPlaying(!playing)}>
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d={playing ? "M5 3h3v14H5zm7 0h3v14h-3z" : "M6 3v14l11-7z"} />
-            </svg>
-          </button>
-          <button type="button" aria-label="Next role" onClick={() => { setPlaying(false); setIndex((index+1)%roles.length); }}><Arrow /></button>
+      </section>
+      <section className={styles.start}>
+        <h2>
+          Before you <em>apply</em>
+        </h2>
+        <div>
+          <h3>Where to start</h3>
+          <p>
+            We’re building KampusOne for students at universities, polytechnics
+            and colleges worldwide. Agent applications start at participating
+            campuses in Nigeria.
+          </p>
         </div>
-      </div>
-    </section>
-    <section data-night-surface="" className={styles.start}>
-      <div>
-        <h2>How to apply.</h2>
-        <ol>{steps.map(([title, text], i) => <li key={title}>
-          <span>0{i + 1}</span><h3>{title}</h3><p>{text}</p>
-        </li>)}</ol>
-        <div className="go-row"><Action href={enter("/signin")}>Get started</Action><Action href="/contact" secondary>Ask a question</Action></div>
-      </div>
-    </section>
-  </div>;
+        <div>
+          <h3>What to bring</h3>
+          <p>
+            Have your ID and Nigerian National Identification Number (NIN)
+            ready. You’ll take a photo and{" "}
+            {role.type === "RIDER"
+              ? "add evidence for your bike and delivery work."
+              : role.type === "TUTOR"
+                ? "tell us about your subjects and teaching experience."
+                : "upload a school or business document."}
+          </p>
+        </div>
+        <div>
+          <h3>After you submit</h3>
+          <p>
+            Check your application here while the team reviews it. Once
+            approved, open your dashboard to get started.
+          </p>
+          <Link href="/docs/agents">Read the agent guide</Link>
+        </div>
+      </section>
+    </div>
+  );
 }

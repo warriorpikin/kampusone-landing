@@ -25,9 +25,9 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     assert.ok(await section.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
     if (process.env.TEAM_SCREENSHOTS) await page.screenshot({ path: process.env.TEAM_SCREENSHOTS + "/team-" + width + ".png" });
-    await section.getByRole("button", { name: "Previous team member" }).click();
+    await profiles.first().focus();await page.keyboard.press("ArrowLeft");
     await profiles.nth(count - 1).and(section.locator('[aria-pressed="true"]')).waitFor();
-    await section.getByRole("button", { name: "Next team member" }).click();
+    await page.keyboard.press("ArrowRight");
     await profiles.first().and(section.locator('[aria-pressed="true"]')).waitFor();
     await profiles.nth(1).focus();
     await page.keyboard.press("Enter");

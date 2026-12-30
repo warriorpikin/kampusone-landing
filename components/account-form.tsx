@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { usePortalAuth } from "./auth-provider";
 import { webAuth, PortalApiError } from "@/lib/api";
-import { Arrow } from "./account-frame";
 import { googleError, SocialOptions } from "./social-options";
 import styles from "./account.module.css";
 
@@ -157,7 +156,6 @@ export function AccountForm({ mode }: { mode: "signin" | "signup" }) {
           form: signup ? "Create account" : "Sign in", request: "Send code", "email-code": "Verify and sign in",
           verify: "Verify email", forgot: "Send reset code", reset: "Save new password",
         })[stage]}
-        <Arrow />
       </button>
       {stage === "form" && !signup && <div className={styles.tools}>
         <button type="button" className={styles.quiet} disabled={busy} onClick={() => change("request")}>Sign in with an email code</button>

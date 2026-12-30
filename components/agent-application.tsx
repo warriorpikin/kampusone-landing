@@ -10,10 +10,7 @@ import {
 } from "./agent-operations-fields";
 import { usePortalAuth } from "./auth-provider";
 import { portalApi } from "@/lib/api";
-import {
-  AgentApplicationIllustration,
-  AgentRoleChoices,
-} from "./agent-illustrations";
+import { AgentPoster, AgentRoleChoices, roles } from "./agent-illustrations";
 import { AgentFaceCapture } from "./agent-face-capture";
 import { PhoneField, BirthDateField } from "./intake-fields";
 import { normalizeIntakePhone } from "@/lib/intake-phone";
@@ -30,7 +27,8 @@ type Application = {
 type School = { id: string; name: string };
 type Upload = { id: string; url?: string };
 const initial = {
-  heardSource:"",heardOther:"",
+  heardSource: "",
+  heardOther: "",
   universityId: "",
   agentType: "VENDOR",
   displayName: "",
@@ -71,31 +69,244 @@ const initial = {
   operations: emptyOperations,
 };
 type FormValues = typeof initial;
-const steps = [
-  "Your details",
-  "Your campus",
-  "Your work",
-  "Evidence",
-  "Review & agree",
-];
-const stepKickers = [
-  "Let’s start",
-  "Your campus",
-  "Choose your role",
-  "Almost there",
-  "And we’re done",
-];
+// The API also serves the mobile app. Keep the five shared draft phases,
+// then resume the exact short screen in this tab without storing form data.
+type Page = { id: string; phase: number; title: string; keys: string[] };
+function flow(data: FormValues, same: boolean): Page[] {
+  const pages: Page[] = [];
+  const add = (phase: number, id: string, title: string, ...keys: string[]) =>
+    pages.push({ phase, id, title, keys });
+  const vendor = data.agentType === "VENDOR",
+    tutor = data.agentType === "TUTOR";
+  add(0, "role", "Choose your|role", "agentType");
+  add(
+    0,
+    "names",
+    "Let’s meet|you",
+    "legalName",
+    vendor ? "businessName" : "displayName",
+  );
+  add(0, "birth", "A little|about you", "birthDate", "address");
+  add(0, "phone", "Stay in|touch", "phoneE164");
+  if (!same) add(0, "whatsapp", "Your|WhatsApp", "whatsappPhone");
+  add(1, "campus", "Choose your|campus", "universityId", "campus");
+  add(1, "area", "Where you|work", "serviceLocation", "isStudent");
+  if (data.isStudent)
+    add(1, "student", "Your|studies", "matricNumber", "department");
+  if (vendor) {
+    add(2, "shop", "Where to|find you", "businessAddress", "campusPermission");
+    add(2, "categories", "Inside your|shop", "businessCategories");
+  }
+  if (tutor) {
+    add(2, "subjects", "What you|teach", "tutorSubjects", "experience");
+    add(2, "levels", "Who you|teach", "tutorLevels");
+  }
+  add(2, "offer", "Your|services", "primaryOffer", "joiningReason");
+  add(2, "availability", "How you|work", "serviceDays", "fulfilmentMethods");
+  add(2, "hours", "Your|hours", "serviceHours");
+  add(2, "support", "Customer|support", "supportChannel", "responseTime");
+  add(
+    3,
+    "emergency",
+    "Emergency|contact",
+    "emergencyContactName",
+    "emergencyContactPhone",
+  );
+  if (data.birthDate && ageOnDate(data.birthDate) < 18) {
+    add(3, "guardian", "Your|guardian", "guardianName", "guardianRelationship");
+    add(3, "permission", "Guardian|contact", "guardianPhone", "guardianEmail");
+  }
+  add(3, "identity", "Confirm your|identity", "identityDocumentId", "nin");
+  add(3, "face", "A photo of|you", "portraitDocumentId");
+  if (data.isStudent)
+    add(3, "proof", "Student|verification", "studentDocumentId");
+  if (vendor) add(3, "documents", "Shop|verification", "businessDocumentIds");
+  if (data.agentType === "RIDER")
+    add(3, "rider", "Rider|verification", "riderDocumentIds");
+  add(4, "source", "How we|met", "heardSource", "heardOther");
+  add(4, "review", "One last|look", "publishContacts", "terms");
+  return pages;
+}
+const progressKey = "kampusone:application-page";
+function localProgress(savedAt: string): { page?: string; same?: boolean } {
+  try {
+    const last = JSON.parse(sessionStorage.getItem(progressKey) ?? "null");
+    if (last?.saved === savedAt && typeof last.page === "string") {
+      return {
+        page: last.page,
+        same: typeof last.same === "boolean" ? last.same : undefined,
+      };
+    }
+  } catch {
+    // A draft can also resume at its saved phase without tab storage.
+  }
+  return {};
+}
+function resumePage(
+  pages: Page[],
+  phase: number,
+  pageId: string | undefined,
+  data: FormValues,
+  same: boolean,
+) {
+  const exact = pages.findIndex((p) => p.id === pageId && p.phase === phase);
+  if (exact >= 0) return exact;
+  const incomplete = pages.findIndex(
+    (page) =>
+      page.phase === phase &&
+      Object.keys(errorsFor(page, data, same)).length > 0,
+  );
+  return incomplete >= 0
+    ? incomplete
+    : Math.max(
+        0,
+        pages.findIndex((p) => p.phase === phase),
+      );
+}
+function errorsFor(
+  page: Page,
+  data: FormValues,
+  whatsappSame: boolean,
+): Record<string, string> {
+  const currentStep = page.phase;
+  const errors: Record<string, string> = {};
+  const requireField = (
+    key: keyof FormValues,
+    minimum: number,
+    message: string,
+  ) => {
+    if (String(data[key]).trim().length < minimum) errors[key] = message;
+  };
+  if (currentStep === 0) {
+    requireField("legalName", 2, "Enter your full legal name.");
+    if (data.agentType !== "VENDOR")
+      requireField("displayName", 2, "Enter a public display name.");
+    if (ageOnDate(data.birthDate) < 16 || ageOnDate(data.birthDate) > 110)
+      errors.birthDate =
+        "Check your date of birth. Applicants must be at least 16.";
+    if (!phonePattern.test(data.phoneE164))
+      errors.phoneE164 = "Enter a valid phone number.";
+    if (!whatsappSame && !phonePattern.test(data.whatsappPhone))
+      errors.whatsappPhone = "Enter a valid WhatsApp number.";
+    requireField(
+      "address",
+      10,
+      "Add a service contact address of at least 10 characters.",
+    );
+  }
+  if (currentStep === 1) {
+    if (!data.universityId)
+      errors.universityId = "Choose the institution you will serve.";
+    requireField("campus", 2, "Enter your campus.");
+    requireField("serviceLocation", 2, "Describe the area you can serve.");
+    if (data.isStudent) {
+      requireField("matricNumber", 2, "Enter your matric number.");
+      requireField(
+        "department",
+        2,
+        "Enter your department, including one not yet listed.",
+      );
+    }
+  }
+  if (currentStep === 2) {
+    Object.assign(errors, validateOperations(data.operations));
+    if (data.agentType === "VENDOR") {
+      requireField("businessName", 2, "Enter the name of your business.");
+      requireField("businessAddress", 5, "Enter the business location.");
+      if (!data.businessCategories.length)
+        errors.businessCategories = "Choose a business category.";
+    }
+    if (data.agentType === "TUTOR") {
+      if (!data.tutorSubjects.some((s) => s.trim()))
+        errors.tutorSubjects = "Add at least one subject or course.";
+      if (!data.tutorLevels.some((s) => s.trim()))
+        errors.tutorLevels = "Add at least one level or cohort.";
+      requireField(
+        "experience",
+        10,
+        "Describe your teaching background and evidence.",
+      );
+    }
+  }
+  if (currentStep === 3) {
+    if (data.portraitSource !== "CAMERA")
+      errors.portraitDocumentId =
+        "Take a fresh face photograph using the camera below.";
+    if (!/^\d{11}$/.test(data.nin)) errors.nin = "Enter your eleven-digit NIN.";
+    if (data.agentType === "VENDOR" && !data.businessDocumentIds.length)
+      errors.businessDocumentIds =
+        "Upload school or business evidence. CAC registration is optional.";
+    for (const key of [
+      "identityDocumentId",
+      "portraitDocumentId",
+      ...(data.isStudent ? ["studentDocumentId"] : []),
+    ])
+      if (!data[key as keyof FormValues])
+        errors[key] = "Add this evidence before continuing.";
+    if (data.agentType === "RIDER" && !data.riderDocumentIds.length)
+      errors.riderDocumentIds = "Add bike or operating evidence.";
+    requireField("emergencyContactName", 2, "Enter an emergency contact name.");
+    if (!phonePattern.test(data.emergencyContactPhone))
+      errors.emergencyContactPhone = "Enter a valid emergency contact number.";
+    if (ageOnDate(data.birthDate) < 18) {
+      requireField("guardianName", 2, "Enter a guardian name.");
+      requireField("guardianRelationship", 2, "Describe your relationship.");
+      if (!phonePattern.test(data.guardianPhone))
+        errors.guardianPhone = "Enter a valid guardian phone number.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.guardianEmail))
+        errors.guardianEmail = "Enter a valid guardian email.";
+    }
+  }
+
+  if (page.id === "review" && data.publishContacts) {
+    const publicNumber = /^\+234[789][0-9]{9}$/;
+    if (
+      !publicNumber.test(data.phoneE164) ||
+      (!whatsappSame && !publicNumber.test(data.whatsappPhone))
+    )
+      errors.publishContacts =
+        "Use Nigerian mobile numbers for public contacts or leave this option unchecked.";
+  }
+  if (page.id === "names" && data.agentType === "VENDOR")
+    requireField("businessName", 2, "Enter the name of your shop.");
+  if (
+    page.id === "subjects" &&
+    (data.tutorSubjects.length > 40 ||
+      data.tutorSubjects.some((s) => s.length > 120))
+  )
+    errors.tutorSubjects =
+      "Use at most 40 subjects, each 120 characters or fewer.";
+  if (
+    page.id === "levels" &&
+    (data.tutorLevels.length > 20 ||
+      data.tutorLevels.some((s) => s.length > 40))
+  )
+    errors.tutorLevels = "Use at most 20 levels, each 40 characters or fewer.";
+  return Object.fromEntries(
+    Object.entries(errors).filter(([key]) => page.keys.includes(key)),
+  );
+}
 const phonePattern = /^\+[1-9]\d{7,14}$/;
 const termsVersion = "2026-09-21";
 const fieldExamples: Record<string, string> = {
   legalName: "e.g. Osas Egharevba",
-  displayName: "e.g. Osas Kitchen",
+  businessName: "e.g. Osas Kitchen",
+  displayName: "e.g. Osas E.",
   address: "e.g. 12 Uselu Road, Benin City",
   businessAddress: "e.g. June 12 shopping complex, Ugbowo",
   emergencyContactName: "e.g. Itohan Egharevba",
   guardianName: "e.g. Itohan Egharevba",
   guardianEmail: "e.g. itohan@example.com",
   matricNumber: "e.g. ENG2200123",
+};
+const limits: Partial<Record<keyof FormValues, number>> = {
+  nin: 11,
+  address: 500,
+  businessAddress: 500,
+  matricNumber: 80,
+  campus: 180,
+  serviceLocation: 300,
+  guardianEmail: 254,
 };
 const businessCategories = [
   "Restaurant",
@@ -108,21 +319,21 @@ const businessCategories = [
   "Other",
 ];
 function ageOnDate(value: string) {
-  const birthday = new Date(value),
-    today = new Date();
+  const birthday = new Date(value);
   if (
     Number.isNaN(birthday.getTime()) ||
     birthday.toISOString().slice(0, 10) !== value
   )
     return 0;
-  let age = today.getFullYear() - birthday.getFullYear();
-  if (
-    today.getMonth() < birthday.getMonth() ||
-    (today.getMonth() === birthday.getMonth() &&
-      today.getDate() < birthday.getDate())
-  )
-    age--;
-  return age;
+  // Match the API’s eligibility date, even when applying in a different time zone.
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Lagos",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const years = Number(today.slice(0, 4)) - birthday.getUTCFullYear();
+  return years - (today.slice(5) < value.slice(5) ? 1 : 0);
 }
 
 export function AgentApplication() {
@@ -146,7 +357,25 @@ export function AgentApplication() {
   const [uploads, setUploads] = useState<
     Record<string, { file: File; status: "uploading" | "failed" | "uploaded" }>
   >({});
+
   const heading = useRef<HTMLHeadingElement>(null);
+  const [backward, setBackward] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const saveQueue = useRef(Promise.resolve());
+  const mounted = useRef(true);
+  const pages = flow(data, whatsappSame);
+  const current = pages[step] ?? pages[0];
+  const review = current.id === "review";
+  const role = roles.find((r) => r.type === data.agentType) ?? roles[0];
+  const [title, accent] = current.title.split("|");
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   useEffect(() => {
     let active = true;
     void Promise.all([
@@ -177,7 +406,7 @@ export function AgentApplication() {
         if (!active) return;
         setSchools(catalog.universities);
         setApplications(history.applications);
-        const profile = account.profile;
+        const profile = account.profile ?? {};
         setPrivateIdentityReady(requirements.privateIdentityReady);
         const defaults = {
           ...initial,
@@ -186,25 +415,51 @@ export function AgentApplication() {
           legalName: [profile.first_name, profile.last_name]
             .filter(Boolean)
             .join(" "),
-          universityId: profile.university_id ?? "",
+          universityId: user?.universityId ?? profile.university_id ?? "",
           department: profile.department_name ?? "",
           matricNumber: profile.matriculation_number ?? "",
         };
-        const restored = { ...defaults, ...draft.draft?.values };
+        const restored = {
+          ...defaults,
+          ...draft.draft?.values,
+          operations: { ...emptyOperations, ...draft.draft?.values.operations },
+        };
+        if (!draft.draft) {
+          try {
+            const preference = sessionStorage.getItem("kampusone:role");
+            if (preference && roles.some((r) => r.type === preference))
+              restored.agentType = preference;
+            sessionStorage.removeItem("kampusone:role");
+          } catch {
+            /* Role selection still works without storage. */
+          }
+        }
         const contacts = {
           phoneE164: normalizeIntakePhone(restored.phoneE164),
           whatsappPhone: normalizeIntakePhone(restored.whatsappPhone),
-          emergencyContactPhone: normalizeIntakePhone(restored.emergencyContactPhone),
+          emergencyContactPhone: normalizeIntakePhone(
+            restored.emergencyContactPhone,
+          ),
           guardianPhone: normalizeIntakePhone(restored.guardianPhone),
         };
         setData({ ...restored, ...contacts });
         if (draft.draft) {
-          setStep(Math.min(4, Math.max(0, draft.draft.step)));
-          setSavedAt(draft.draft.updated_at);
-          setNotice("Your saved application is ready to continue.");
-          setWhatsappSame(
-            !contacts.whatsappPhone || contacts.whatsappPhone === contacts.phoneE164,
+          const progress = localProgress(draft.draft.updated_at);
+          const same =
+            progress.same ??
+            (!contacts.whatsappPhone ||
+              contacts.whatsappPhone === contacts.phoneE164);
+          setStep(
+            resumePage(
+              flow(restored, same),
+              Math.min(4, Math.max(0, draft.draft.step)),
+              progress.page,
+              { ...restored, ...contacts },
+              same,
+            ),
           );
+          setSavedAt(draft.draft.updated_at);
+          setWhatsappSame(same);
         }
         setError("");
       })
@@ -222,14 +477,16 @@ export function AgentApplication() {
     return () => {
       active = false;
     };
-  }, [version]);
+  }, [version, user?.universityId]);
   function update<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setData((current) => ({
       ...current,
       [key]: value,
       clientRequestId: crypto.randomUUID(),
     }));
-    setFieldErrors((current) => ({ ...current, [key]: "" }));
+    setFieldErrors((current) =>
+      key === "operations" ? {} : { ...current, [key]: "" },
+    );
   }
   function field(
     key: keyof FormValues,
@@ -303,13 +560,7 @@ export function AgentApplication() {
           aria-invalid={Boolean(fieldErrors[key])}
           aria-describedby={fieldErrors[key] ? `error-${key}` : undefined}
           onChange={(event) => update(key, event.target.value as never)}
-          maxLength={
-            key === "nin"
-              ? 11
-              : key === "address" || key === "businessAddress"
-                ? 500
-                : 160
-          }
+          maxLength={limits[key] ?? 120}
           inputMode={key === "nin" ? "numeric" : undefined}
           pattern={key === "nin" ? "[0-9]{11}" : undefined}
           autoComplete={
@@ -330,108 +581,22 @@ export function AgentApplication() {
       </label>
     );
   }
-  function validate(currentStep: number): boolean {
-    const errors: Record<string, string> = {};
-    const requireField = (
-      key: keyof FormValues,
-      minimum: number,
-      message: string,
-    ) => {
-      if (String(data[key]).trim().length < minimum) errors[key] = message;
-    };
-    if (currentStep === 0) {
-      requireField("legalName", 2, "Enter your full legal name.");
-      requireField("displayName", 2, "Enter a public display name.");
-      if (ageOnDate(data.birthDate) < 16 || ageOnDate(data.birthDate) > 110)
-        errors.birthDate =
-          "Check your date of birth. Applicants must be at least 16.";
-      if (!phonePattern.test(data.phoneE164))
-        errors.phoneE164 = "Enter a valid phone number.";
-      if (!whatsappSame && !phonePattern.test(data.whatsappPhone))
-        errors.whatsappPhone = "Enter a valid WhatsApp number.";
-      requireField(
-        "address",
-        10,
-        "Add a service contact address of at least 10 characters.",
-      );
-    }
-    if (currentStep === 1) {
-      if (!data.universityId)
-        errors.universityId = "Choose the university you will serve.";
-      requireField("campus", 2, "Enter your campus.");
-      requireField("serviceLocation", 2, "Describe the area you can serve.");
-      if (data.isStudent) {
-        requireField("matricNumber", 2, "Enter your matric number.");
-        requireField(
-          "department",
-          2,
-          "Enter your department, including one not yet listed.",
-        );
-      }
-    }
-    if (currentStep === 2) {
-      Object.assign(errors, validateOperations(data.operations));
-      if (data.agentType === "VENDOR") {
-        requireField("businessName", 2, "Enter the name of your business.");
-        requireField("businessAddress", 5, "Enter the business location.");
-        if (!data.businessCategories.length)
-          errors.businessCategories = "Choose a business category.";
-      }
-      if (data.agentType === "TUTOR") {
-        if (!data.tutorSubjects.length)
-          errors.tutorSubjects = "Add at least one subject or course.";
-        if (!data.tutorLevels.length)
-          errors.tutorLevels = "Add at least one level or cohort.";
-        requireField(
-          "experience",
-          10,
-          "Describe your teaching background and evidence.",
-        );
-      }
-    }
-    if (currentStep === 3) {
-      if (data.portraitSource !== "CAMERA")
-        errors.portraitDocumentId =
-          "Take a fresh face photograph using the camera below.";
-      if (!/^\d{11}$/.test(data.nin))
-        errors.nin = "Enter your eleven-digit NIN.";
-      if (data.agentType === "VENDOR" && !data.businessDocumentIds.length)
-        errors.businessDocumentIds =
-          "Upload school or business evidence. CAC registration is optional.";
-      for (const key of [
-        "identityDocumentId",
-        "portraitDocumentId",
-        ...(data.isStudent ? ["studentDocumentId"] : []),
-      ])
-        if (!data[key as keyof FormValues])
-          errors[key] = "Add this evidence before continuing.";
-      if (data.agentType === "RIDER" && !data.riderDocumentIds.length)
-        errors.riderDocumentIds = "Add bike or operating evidence.";
-      requireField(
-        "emergencyContactName",
-        2,
-        "Enter an emergency contact name.",
-      );
-      if (!phonePattern.test(data.emergencyContactPhone))
-        errors.emergencyContactPhone = "Enter a valid emergency contact number.";
-      if (ageOnDate(data.birthDate) < 18) {
-        requireField("guardianName", 2, "Enter a guardian name.");
-        requireField("guardianRelationship", 2, "Describe your relationship.");
-        if (!phonePattern.test(data.guardianPhone))
-          errors.guardianPhone = "Enter a valid guardian phone number.";
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.guardianEmail))
-          errors.guardianEmail = "Enter a valid guardian email.";
-      }
-    }
-    setFieldErrors(errors);
-    if (Object.keys(errors).length)
-      setError("Please correct the highlighted details.");
-    return !Object.keys(errors).length;
-  }
   function values() {
     return {
       ...data,
-      ...(data.heardSource&&(data.heardSource!=="OTHER"||data.heardOther.trim())?{acquisition:{source:data.heardSource,other:data.heardOther.trim()}}:{}),
+      tutorSubjects: data.tutorSubjects
+        .map((item) => item.trim())
+        .filter(Boolean),
+      tutorLevels: data.tutorLevels.map((item) => item.trim()).filter(Boolean),
+      ...(data.heardSource &&
+      (data.heardSource !== "OTHER" || data.heardOther.trim())
+        ? {
+            acquisition: {
+              source: data.heardSource,
+              other: data.heardOther.trim(),
+            },
+          }
+        : {}),
       statement: `${data.operations.primaryOffer.trim()}. ${data.operations.joiningReason}. Available ${data.operations.serviceDays.join(", ")}, ${data.operations.openingTime}–${data.operations.closingTime}. Customer support: ${data.operations.supportChannel}, ${data.operations.responseTime.toLowerCase()}.`,
       displayName:
         data.agentType === "VENDOR"
@@ -440,15 +605,54 @@ export function AgentApplication() {
       whatsappPhone: whatsappSame ? data.phoneE164 : data.whatsappPhone,
     };
   }
-  async function saveDraft(nextStep = step) {
-    const response = await portalApi<{ draft: { updated_at: string } }>(
-      "/v1/applications/draft",
-      {
-        method: "PUT",
-        body: JSON.stringify({ step: nextStep, values: values() }),
-      },
-    );
-    setSavedAt(response.draft.updated_at);
+  function saveDraft(nextStep = step) {
+    const next = pages[nextStep];
+    const payload = values();
+    // The private identity endpoint accepts a complete NIN only. Let a user
+    // save the rest of their details when identity checks are unavailable.
+    const skipNin =
+      !!payload.nin && (!privateIdentityReady || !/^\d{11}$/.test(payload.nin));
+    const body = JSON.stringify({
+      step: next.phase,
+      values: { ...payload, nin: skipNin ? undefined : payload.nin },
+    });
+    setSaving(true);
+    const job = saveQueue.current.then(async () => {
+      if (!mounted.current) return;
+      const response = await portalApi<{ draft: { updated_at: string } }>(
+        "/v1/applications/draft",
+        { method: "PUT", body },
+      );
+      const saved = response.draft.updated_at;
+      if (!mounted.current) return;
+      setSavedAt(saved);
+      setSaveError(
+        skipNin
+          ? "Your other details are saved. Enter a complete NIN when verification is available."
+          : "",
+      );
+      try {
+        sessionStorage.setItem(
+          progressKey,
+          JSON.stringify({ saved, page: next.id, same: whatsappSame }),
+        );
+      } catch {
+        /* Shared phase is saved on the server. */
+      }
+    });
+    const tail = job.catch((caught: unknown) => {
+      if (mounted.current)
+        setSaveError(
+          caught instanceof Error
+            ? caught.message
+            : "Could not save your progress. Use Save for later to retry.",
+        );
+    });
+    saveQueue.current = tail;
+    void tail.then(() => {
+      if (mounted.current && saveQueue.current === tail) setSaving(false);
+    });
+    return job;
   }
   async function saveForLater() {
     if (busy) return;
@@ -538,62 +742,75 @@ export function AgentApplication() {
       setBusy(false);
     }
   }
+  function visit(next: number) {
+    setBackward(next < step);
+    setStep(next);
+    setError("");
+    setFieldErrors({});
+    setNotice("");
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setError("");
     setNotice("");
-    if (busy) return;
-    if (!validate(step)) return;
-    if (step === 4) {
-      for (let index = 0; index < 4; index++)
-        if (!validate(index)) {
-          setStep(index);
-          requestAnimationFrame(() => heading.current?.focus());
-          return;
-        }
-      if (!privateIdentityReady) {
-        setNotice(
-          "Private identity submission is being connected. Your application can be saved for later.",
-        );
+    for (let i = review ? 0 : step; i <= step; i++) {
+      const errors = errorsFor(pages[i], data, whatsappSame);
+      if (Object.keys(errors).length) {
+        if (i !== step) visit(i);
+        setFieldErrors(errors);
+        setError("Please check the highlighted details.");
         return;
       }
     }
+    if (!review) {
+      // Draft saves stay in order while the next pair of questions appears.
+      void saveDraft(step + 1);
+      visit(step + 1);
+      return;
+    }
+    if (!privateIdentityReady) {
+      setNotice(
+        "Private identity submission is unavailable. Save your application and return later.",
+      );
+      return;
+    }
+    if (!terms) {
+      setError("Read and accept the agent terms before submitting.");
+      return;
+    }
     setBusy(true);
     try {
-      if (step < 4) {
-        await saveDraft(step + 1);
-        setStep((current) => current + 1);
-        requestAnimationFrame(() => heading.current?.focus());
-      } else {
-        if (!terms) {
-          setError("Read and accept the agent terms before submitting.");
-          return;
-        }
-        await saveDraft();
-        await portalApi("/v1/applications", {
-          method: "POST",
-          body: JSON.stringify({
-            ...values(),
-            guardianEmail: data.guardianEmail || undefined,
-            studentDocumentId: data.isStudent
-              ? data.studentDocumentId
-              : undefined,
-            acceptedAgentTerms: true,
-            termsAccepted: true,
-            termsVersion,
-          }),
-        });
-        setSubmitted(true);
-        setSavedAt(null);
-        void portalApi<{ applications: Application[] }>("/v1/applications")
-          .then((response) => setApplications(response.applications))
-          .catch(() => undefined);
-      }
+      await saveDraft();
+      await portalApi("/v1/applications", {
+        method: "POST",
+        body: JSON.stringify({
+          ...values(),
+          guardianEmail: data.guardianEmail || undefined,
+          studentDocumentId: data.isStudent
+            ? data.studentDocumentId
+            : undefined,
+          acceptedAgentTerms: true,
+          termsAccepted: true,
+          termsVersion,
+        }),
+      });
+      setSubmitted(true);
+      setSavedAt(null);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      void portalApi<{ applications: Application[] }>("/v1/applications")
+        .then((response) => setApplications(response.applications))
+        .catch(() => undefined);
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "Could not save your application. Your information is still here.",
+          : "Could not submit your application. Your entries are still here.",
       );
     } finally {
       setBusy(false);
@@ -705,225 +922,247 @@ export function AgentApplication() {
   }
   return (
     <AgentIntakeShell
-      approved={applications.some(
-        (application) => application.status === "APPROVED",
-      )}
-      title="Agent application"
-      description="Bring your business, teaching or deliveries to campus. A few clear steps, then our team reviews your application."
+      approved={applications.some((a) => a.status === "APPROVED")}
     >
       {loading ? (
-        <div className="table-skeleton" aria-label="Loading your application">
+        <div className={styles.loading} role="status">
+          <h1>
+            Opening your <em>application</em>
+          </h1>
           <div />
           <div />
           <div />
         </div>
       ) : error && !schools.length ? (
-        <section className="state-panel state-panel--error">
-          <h2>Application unavailable</h2>
-          <p>{error}</p>
+        <section className={styles.loading}>
+          <h1>Application unavailable</h1>
+          <p role="alert">{error}</p>
           <button
+            type="button"
             className="button button--secondary"
-            onClick={() => setVersion((current) => current + 1)}
+            onClick={() => {
+              setLoading(true);
+              setVersion((v) => v + 1);
+            }}
           >
             Try again
           </button>
         </section>
       ) : (
-        <div className="application-layout">
-          <aside className="application-art">
-            <AgentApplicationIllustration complete={submitted} step={step} />
-            <ol>
-              {steps.map((label, index) => (
-                <li
-                  key={label}
-                  aria-current={
-                    step === index && !submitted ? "step" : undefined
-                  }
-                >
-                  <span>{index < step || submitted ? "✓" : index + 1}</span>
-                  {label}
-                </li>
-              ))}
-            </ol>
-          </aside>
-          <section className="application-form">
-            {notice && (
-              <p className="workspace-notice" role="status">
-                {notice}
-              </p>
-            )}
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
-            {submitted ? (
-              <section className="application-success">
-                <AgentApplicationIllustration complete />
-                <h2>Application received</h2>
-                <p>
-                  Your application is under review. A confirmation email has
-                  been queued for your KampusOne email.
-                </p>
-                <button
-                  className="button button--secondary"
-                  onClick={() => {
-                    setData({
-                      ...initial,
-                      clientRequestId: crypto.randomUUID(),
-                      universityId: user?.universityId ?? "",
-                    });
-                    setTerms(false);
-                    setStep(0);
-                    setSubmitted(false);
-                    setNotice("");
-                  }}
-                >
-                  Apply for another role
-                </button>
-              </section>
-            ) : (
-              <form
-                className="form-stack agent-onboarding-form"
-                onSubmit={submit}
-                noValidate
-              >
-                <div className="onboarding-stepbar">
+        <>
+          <div className={styles.layout + " application-layout"}>
+            <aside className={styles.posterBox}>
+              <AgentPoster role={role} />
+            </aside>
+            <div className={styles.sheet}>
+              {submitted ? (
+                <section className={styles.success}>
+                  <h1>
+                    Application <em>received</em>
+                  </h1>
+                  <p>
+                    We’ll review your application and email you with a decision.
+                    You can check your status here at any time.
+                  </p>
                   <button
+                    className="button button--secondary"
                     type="button"
-                    aria-label="Previous step"
-                    disabled={busy || step === 0}
                     onClick={() => {
-                      setStep((current) => Math.max(0, current - 1));
-                      setError("");
+                      setData({
+                        ...initial,
+                        clientRequestId: crypto.randomUUID(),
+                        universityId: user?.universityId ?? "",
+                      });
+                      setTerms(false);
+                      setTermsOpen(false);
+                      setWhatsappSame(true);
+                      setUploads({});
+                      setSubmitted(false);
+                      visit(0);
                     }}
-                    className="onboarding-back"
                   >
-                    ‹
+                    Apply for another role
                   </button>
+                </section>
+              ) : (
+                <form
+                  className={styles.form}
+                  onSubmit={submit}
+                  noValidate
+                  aria-label="Agent application form"
+                >
+                  <div className={styles.context}>
+                    <span>{step === 0 ? "Agent" : role.name} application</span>
+                    {saving || savedAt ? (
+                      <small role="status">
+                        {saving ? "Saving…" : saveError ? "" : "Draft saved"}
+                      </small>
+                    ) : null}
+                  </div>
                   <div
+                    className={styles.progress}
                     role="progressbar"
                     aria-label="Application progress"
                     aria-valuemin={0}
-                    aria-valuemax={steps.length}
+                    aria-valuemax={pages.length}
                     aria-valuenow={step + 1}
-                    className="onboarding-progress"
                   >
                     <span
-                      style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+                      style={{ width: ((step + 1) / pages.length) * 100 + "%" }}
                     />
                   </div>
-                  <span className="onboarding-stepcount">
-                    {step + 1} of {steps.length}
-                  </span>
-                </div>
-                <div className="onboarding-mobile-art">
-                  <AgentApplicationIllustration step={step} />
-                </div>
-                <header>
-                  <p className="onboarding-kicker">{stepKickers[step]}</p>
-                  <h2 ref={heading} tabIndex={-1}>
-                    {steps[step]}
-                  </h2>
-                  <p className="field-help">
-                    {user?.email}
-                    {savedAt
-                      ? ` · Saved ${new Date(savedAt).toLocaleTimeString()}`
-                      : ""}
-                  </p>
-                </header>
-                <fieldset className="wizard-step" key={step} disabled={busy}>
-                  {step === 0 && (
-                    <>
-                      <AgentRoleChoices
-                        value={data.agentType}
-                        onChange={(value) => update("agentType", value)}
-                      />
-                      {field("legalName", "Full legal name")}
-                      {field("displayName", "Public display name")}
-                      {field("birthDate", "Date of birth", "date")}
-                      {field("phoneE164", "Phone with country code", "tel")}
-                      <label className="checkbox">
-                        <input
-                          type="checkbox"
-                          checked={whatsappSame}
-                          onChange={(event) =>
-                            setWhatsappSame(event.target.checked)
-                          }
+                  <div
+                    key={current.id}
+                    className={styles.transition}
+                    data-back={backward}
+                  >
+                    <h1 ref={heading} tabIndex={-1}>
+                      {title} <em>{accent}</em>
+                    </h1>
+                    {notice && (
+                      <p className="workspace-notice" role="status">
+                        {notice}
+                      </p>
+                    )}
+                    {error && (
+                      <p className="form-error" role="alert">
+                        {error}
+                      </p>
+                    )}
+                    {saveError && saveError !== error && (
+                      <p className="form-error" role="alert">
+                        {saveError}
+                      </p>
+                    )}
+                    <fieldset className={styles.fields} disabled={busy}>
+                      {current.id === "role" && (
+                        <AgentRoleChoices
+                          value={data.agentType}
+                          onChange={(v) => update("agentType", v)}
                         />
-                        WhatsApp uses this phone number
-                      </label>
-                      {!whatsappSame &&
-                        field(
-                          "whatsappPhone",
-                          "WhatsApp with country code",
-                          "tel",
-                        )}
-                      {field("address", "Contact address")}
-                    </>
-                  )}
-                  {step === 1 && (
-                    <>
-                      <label>
-                        University
-                        <select
-                          required
-                          value={data.universityId}
-                          disabled={Boolean(user?.universityId)}
-                          aria-invalid={Boolean(fieldErrors.universityId)}
-                          onChange={(event) =>
-                            update("universityId", event.target.value)
-                          }
-                        >
-                          <option value="">Choose a university</option>
-                          {schools.map((school) => (
-                            <option key={school.id} value={school.id}>
-                              {school.name}
-                            </option>
-                          ))}
-                        </select>
-                        {fieldErrors.universityId && (
-                          <span className="field-error">
-                            {fieldErrors.universityId}
-                          </span>
-                        )}
-                      </label>
-                      {field("campus", "Campus")}
-                      {field(
-                        "serviceLocation",
-                        "Campus / off-campus area you serve",
                       )}
-                      <label className="checkbox">
-                        <input
-                          type="checkbox"
-                          checked={data.isStudent}
-                          onChange={(event) =>
-                            update("isStudent", event.target.checked)
-                          }
-                        />
-                        I am a student
-                      </label>
-                      {data.isStudent && (
+                      {current.id === "names" && (
                         <>
-                          {field("matricNumber", "Matric number")}
-                          {field("department", "Department")}
+                          {field("legalName", "Full legal name")}
+                          {data.agentType === "VENDOR"
+                            ? field("businessName", "Shop name")
+                            : field("displayName", "Public display name")}
                           <p className="field-help">
-                            If your department is not in the catalogue, enter
-                            its full name for review.
+                            Your legal name should match your ID. Students see
+                            your{" "}
+                            {data.agentType === "VENDOR"
+                              ? "shop name"
+                              : "public display name"}
+                            .
                           </p>
                         </>
                       )}
-                    </>
-                  )}
-                  {step === 2 && (
-                    <>
-                      {data.agentType === "VENDOR" && (
+                      {current.id === "birth" && (
+                        <>
+                          {field("birthDate", "Date of birth", "date")}
+                          {field("address", "Contact address")}
+                          <p className="field-help">
+                            You must be at least 16. Anyone under 18 will need a
+                            guardian’s approval.
+                          </p>
+                        </>
+                      )}
+                      {current.id === "phone" && (
+                        <>
+                          {field("phoneE164", "Phone number", "tel")}
+                          <label className="checkbox">
+                            <input
+                              type="checkbox"
+                              checked={whatsappSame}
+                              onChange={(e) =>
+                                setWhatsappSame(e.target.checked)
+                              }
+                            />
+                            I use this number on WhatsApp
+                          </label>
+                        </>
+                      )}
+                      {current.id === "whatsapp" &&
+                        field("whatsappPhone", "WhatsApp number", "tel")}
+                      {current.id === "campus" && (
+                        <>
+                          <label>
+                            Institution
+                            <select
+                              required
+                              value={data.universityId}
+                              disabled={Boolean(user?.universityId)}
+                              aria-invalid={Boolean(fieldErrors.universityId)}
+                              onChange={(event) =>
+                                update("universityId", event.target.value)
+                              }
+                            >
+                              <option value="">Choose an institution</option>
+                              {schools.map((school) => (
+                                <option key={school.id} value={school.id}>
+                                  {school.name}
+                                </option>
+                              ))}
+                            </select>
+                            {fieldErrors.universityId && (
+                              <span className="field-error">
+                                {fieldErrors.universityId}
+                              </span>
+                            )}
+                          </label>
+                          {field("campus", "Campus")}
+                        </>
+                      )}
+                      {current.id === "area" && (
                         <>
                           {field(
-                            "businessName",
-                            "Business / public store name",
+                            "serviceLocation",
+                            "Area you serve on or off campus",
                           )}
+                          <label className="checkbox">
+                            <input
+                              type="checkbox"
+                              checked={data.isStudent}
+                              onChange={(e) =>
+                                update("isStudent", e.target.checked)
+                              }
+                            />
+                            I’m a student at this institution
+                          </label>
+                        </>
+                      )}
+                      {current.id === "student" && (
+                        <>
+                          {field("matricNumber", "Matric number")}
+                          {field("department", "Department")}
+                        </>
+                      )}
+                      {current.id === "shop" && (
+                        <>
                           {field("businessAddress", "Business location")}
+                          <label>
+                            Campus selling permission
+                            <select
+                              value={data.campusPermission}
+                              onChange={(event) =>
+                                update("campusPermission", event.target.value)
+                              }
+                            >
+                              <option value="GRANTED">
+                                Permission granted
+                              </option>
+                              <option value="NOT_REQUIRED">
+                                Not required for this location
+                              </option>
+                              <option value="REVIEW">
+                                I need a reviewer to confirm
+                              </option>
+                            </select>
+                          </label>
+                        </>
+                      )}
+                      {current.id === "categories" && (
+                        <>
                           <fieldset className="agent-category-options">
                             <legend>Business category</legend>
                             {businessCategories.map((category) => (
@@ -953,28 +1192,9 @@ export function AgentApplication() {
                               </span>
                             )}
                           </fieldset>
-                          <label>
-                            Campus selling permission
-                            <select
-                              value={data.campusPermission}
-                              onChange={(event) =>
-                                update("campusPermission", event.target.value)
-                              }
-                            >
-                              <option value="GRANTED">
-                                Permission granted
-                              </option>
-                              <option value="NOT_REQUIRED">
-                                Not required for this location
-                              </option>
-                              <option value="REVIEW">
-                                I need a reviewer to confirm
-                              </option>
-                            </select>
-                          </label>
                         </>
                       )}
-                      {data.agentType === "TUTOR" && (
+                      {current.id === "subjects" && (
                         <>
                           <label>
                             Subjects / course codes, one per line
@@ -1006,6 +1226,27 @@ export function AgentApplication() {
                             A subject not yet listed can be entered by its full
                             name for review.
                           </p>
+
+                          <label>
+                            Teaching background & qualifications
+                            <textarea
+                              required
+                              value={data.experience}
+                              maxLength={2000}
+                              onChange={(event) =>
+                                update("experience", event.target.value)
+                              }
+                            />
+                            {fieldErrors.experience && (
+                              <span className="field-error">
+                                {fieldErrors.experience}
+                              </span>
+                            )}
+                          </label>
+                        </>
+                      )}
+                      {current.id === "levels" && (
+                        <>
                           <fieldset>
                             <legend>Levels / cohorts</legend>
                             {[
@@ -1062,70 +1303,99 @@ export function AgentApplication() {
                               </span>
                             )}
                           </label>
-                          <label>
-                            Teaching background & qualifications
-                            <textarea
-                              required
-                              value={data.experience}
-                              maxLength={2000}
-                              onChange={(event) =>
-                                update("experience", event.target.value)
-                              }
-                            />
-                            {fieldErrors.experience && (
-                              <span className="field-error">
-                                {fieldErrors.experience}
-                              </span>
-                            )}
-                          </label>
                         </>
                       )}
-                      {data.agentType === "RIDER" && (
-                        <p className="field-help">
-                          Describe your riding experience and service area. You
-                          will add bike and operating evidence in the next step.
-                        </p>
+                      {["offer", "availability", "hours", "support"].includes(
+                        current.id,
+                      ) && (
+                        <AgentOperationsFields
+                          screen={current.id}
+                          value={data.operations}
+                          onChange={(v) => update("operations", v)}
+                          errors={fieldErrors}
+                          offerLabel={
+                            data.agentType === "TUTOR"
+                              ? "What kind of tutorials do you offer?"
+                              : data.agentType === "RIDER"
+                                ? "What delivery service do you offer?"
+                                : undefined
+                          }
+                          example={
+                            data.agentType === "TUTOR"
+                              ? "e.g. Small group revision"
+                              : data.agentType === "RIDER"
+                                ? "e.g. Lunch orders and parcels"
+                                : undefined
+                          }
+                        />
                       )}
-                      <AgentOperationsFields
-                        value={data.operations}
-                        onChange={(value) => update("operations", value)}
-                        errors={fieldErrors}
-                        offerLabel={
-                          data.agentType === "TUTOR"
-                            ? "Which courses or subjects do you teach?"
-                            : data.agentType === "RIDER"
-                              ? "What delivery service do you offer?"
-                              : undefined
-                        }
-                      />
-                    </>
-                  )}
-                  {step === 3 && (
-                    <>
-                      <p className="field-help">
-                        Evidence is private and used by authorized reviewers to
-                        check this application.
-                      </p>
-                      {document("identityDocumentId", "Identity document")}
-                      <AgentFaceCapture
-                        hasPortrait={Boolean(data.portraitDocumentId)}
-                        disabled={busy}
-                        onUpload={async (file) => {
-                          const saved = await upload(
-                            "portraitDocumentId",
-                            file,
-                          );
-                          if (saved) update("portraitSource", "CAMERA");
-                          return saved;
-                        }}
-                      />
-                      {field("nin", "NIN (11 digits)")}
-                      <p className="field-help">
-                        Your NIN is encrypted, stays private and is reviewed
-                        separately. Providing a number or a photograph does not
-                        verify your identity.
-                      </p>
-                      {data.agentType === "VENDOR" && (
+                      {current.id === "emergency" && (
+                        <>
+                          {field(
+                            "emergencyContactName",
+                            "Emergency contact name",
+                          )}
+                          {field(
+                            "emergencyContactPhone",
+                            "Emergency contact phone",
+                            "tel",
+                          )}
+                        </>
+                      )}
+                      {current.id === "guardian" && (
+                        <>
+                          {field("guardianName", "Guardian name")}
+                          {field(
+                            "guardianRelationship",
+                            "Relationship to guardian",
+                          )}
+                        </>
+                      )}
+                      {current.id === "permission" && (
+                        <>
+                          {field("guardianPhone", "Guardian phone", "tel")}
+                          {field("guardianEmail", "Guardian email", "email")}
+                        </>
+                      )}
+                      {current.id === "identity" && (
+                        <>
+                          {document("identityDocumentId", "Identity document")}
+                          {field("nin", "NIN (11 digits)")}
+                          <p className="field-help">
+                            {privateIdentityReady
+                              ? "Your NIN is encrypted and your identity documents are private. Our team checks them during review."
+                              : "Identity checks are unavailable. You can save your other details for later."}
+                          </p>
+                        </>
+                      )}
+                      {current.id === "face" && (
+                        <>
+                          <AgentFaceCapture
+                            hasPortrait={Boolean(data.portraitDocumentId)}
+                            disabled={busy}
+                            onUpload={async (file) => {
+                              const saved = await upload(
+                                "portraitDocumentId",
+                                file,
+                              );
+                              if (saved) update("portraitSource", "CAMERA");
+                              return saved;
+                            }}
+                          />
+
+                          {fieldErrors.portraitDocumentId && (
+                            <p className="field-error">
+                              {fieldErrors.portraitDocumentId}
+                            </p>
+                          )}
+                        </>
+                      )}
+                      {current.id === "proof" &&
+                        document(
+                          "studentDocumentId",
+                          "Student ID or student evidence",
+                        )}
+                      {current.id === "documents" && (
                         <>
                           {document(
                             "businessDocumentIds",
@@ -1160,208 +1430,233 @@ export function AgentApplication() {
                           )}
                         </>
                       )}
-                      {data.isStudent &&
-                        document(
-                          "studentDocumentId",
-                          "Student ID / student evidence",
-                        )}
-                      {data.agentType === "RIDER" &&
+                      {current.id === "rider" &&
                         document(
                           "riderDocumentIds",
-                          "Bike image and operating documents",
+                          "Bike photo and operating documents",
                         )}
-                      {field("emergencyContactName", "Emergency contact name")}
-                      {field(
-                        "emergencyContactPhone",
-                        "Emergency contact with country code",
-                        "tel",
-                      )}
-                      {ageOnDate(data.birthDate) < 18 && (
+                      {current.id === "source" && (
                         <>
-                          {field("guardianName", "Guardian name")}
-                          {field("guardianPhone", "Guardian phone", "tel")}
-                          {field("guardianEmail", "Guardian email", "email")}
-                          {field(
-                            "guardianRelationship",
-                            "Relationship to guardian",
-                          )}
+                          <label>
+                            Where did you hear about KampusOne?
+                            <select
+                              value={data.heardSource}
+                              onChange={(e) =>
+                                update("heardSource", e.target.value)
+                              }
+                            >
+                              <option value="">Choose an option</option>
+                              {[
+                                "Facebook",
+                                "TikTok",
+                                "WhatsApp",
+                                "Instagram",
+                                "Friends",
+                                "Other",
+                              ].map((name) => (
+                                <option key={name} value={name.toUpperCase()}>
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          {data.heardSource === "OTHER" ? (
+                            <label>
+                              Tell us where
+                              <input
+                                value={data.heardOther}
+                                maxLength={240}
+                                onChange={(e) =>
+                                  update("heardOther", e.target.value)
+                                }
+                              />
+                            </label>
+                          ) : null}
+
+                          <p className="field-help">
+                            This question is optional.
+                          </p>
                         </>
                       )}
-                    </>
-                  )}
-                  {step === 4 && (
-                    <>
-                      <dl className="application-review">
-                        <dt>Legal / public name</dt>
-                        <dd>
-                          {data.legalName} / {data.displayName}
-                        </dd>
-                        <dt>Role</dt>
-                        <dd>{data.agentType.toLowerCase()}</dd>
-                        <dt>University</dt>
-                        <dd>
-                          {schools.find(
-                            (school) => school.id === data.universityId,
-                          )?.name ?? "Selected university"}
-                        </dd>
-                        <dt>Campus / area</dt>
-                        <dd>
-                          {data.campus} · {data.serviceLocation}
-                        </dd>
-                        <dt>Contact</dt>
-                        <dd>{data.phoneE164}</dd>
-                        <dt>About your work</dt>
-                        <dd>
-                          {data.operations.primaryOffer} ·{" "}
-                          {data.operations.joiningReason}
-                        </dd>
-                        <dt>Availability</dt>
-                        <dd>
-                          {data.operations.serviceDays.join(", ")} ·{" "}
-                          {data.operations.openingTime} to{" "}
-                          {data.operations.closingTime}
-                        </dd>
-                        <dt>Customer support</dt>
-                        <dd>
-                          {data.operations.supportChannel} ·{" "}
-                          {data.operations.responseTime}
-                        </dd>
-                        <dt>Business categories</dt>
-                        <dd>
-                          {data.businessCategories.join(", ") ||
-                            "Not applicable"}
-                        </dd>
-                        <dt>Private identity</dt>
-                        <dd>
-                          NIN ending {data.nin.slice(-4)} · portrait{" "}
-                          {data.portraitDocumentId ? "uploaded" : "missing"}
-                        </dd>
-                      </dl>
-                      <details
-                        open={termsOpen}
-                        onToggle={(event) =>
-                          setTermsOpen(event.currentTarget.open)
-                        }
-                      >
-                        <summary>Agent terms · {termsVersion}</summary>
-                        <div className="agent-terms">
-                          <h3>Accurate information and review</h3>
-                          <p>
-                            Submit your own identity evidence and truthful
-                            details. Authorized reviewers may request
-                            corrections. Approval is separate from public
-                            badges, publishing capabilities and payout
-                            eligibility.
-                          </p>
-                          <h3>Eligibility and safety</h3>
-                          <p>
-                            Applicants must be at least 16. A guardian must
-                            independently approve participation for applicants
-                            under 18. Keep your account private and follow
-                            university and service rules.
-                          </p>
-                          <h3>Selling and the free period</h3>
-                          <p>
-                            New eligible sellers may claim a twelve-month store
-                            trial after approval. The account records the actual
-                            claim and expiry dates. Commission may apply; the
-                            trial does not activate automatic paid billing or
-                            reset when you sign in again.
-                          </p>
-                          <h3>Orders and earnings</h3>
-                          <p>
-                            Describe services accurately, fulfil commitments and
-                            respond to disputes. Payouts require approved
-                            identity and verified payout details. Refunds and
-                            review holds can affect available earnings.
-                          </p>
-                          <h3>Privacy and support</h3>
-                          <p>
-                            Identity documents and bank details are not public
-                            profile information. Request corrections or account
-                            assistance through KampusOne support. Operational,
-                            safety and payment records are retained as required
-                            by platform policy.
-                          </p>
-                        </div>
-                      </details>
-                      <label className="checkbox">
-                        <input
-                          type="checkbox"
-                          checked={data.publishContacts}
-                          onChange={(event) =>
-                            update("publishContacts", event.target.checked)
-                          }
-                        />
-                        Publish my phone and WhatsApp on my approved business
-                        profile. I can change them later.
-                      </label>
-                      {!privateIdentityReady && (
-                        <p className="workspace-notice" role="status">
-                          Private identity submission is being connected. Save
-                          your application and return shortly.
-                        </p>
+                      {review && (
+                        <>
+                          <dl className="application-review">
+                            <dt>Legal / public name</dt>
+                            <dd>
+                              {data.legalName} / {values().displayName}
+                            </dd>
+                            <dt>Role</dt>
+                            <dd>{data.agentType.toLowerCase()}</dd>
+                            <dt>Institution</dt>
+                            <dd>
+                              {schools.find(
+                                (school) => school.id === data.universityId,
+                              )?.name ?? "Selected institution"}
+                            </dd>
+                            <dt>Campus / area</dt>
+                            <dd>
+                              {data.campus} · {data.serviceLocation}
+                            </dd>
+                            <dt>Contact</dt>
+                            <dd>{data.phoneE164}</dd>
+                            <dt>About your work</dt>
+                            <dd>
+                              {data.operations.primaryOffer} ·{" "}
+                              {data.operations.joiningReason}
+                            </dd>
+                            <dt>Availability</dt>
+                            <dd>
+                              {data.operations.serviceDays.join(", ")} ·{" "}
+                              {data.operations.openingTime} to{" "}
+                              {data.operations.closingTime}
+                            </dd>
+                            <dt>Customer support</dt>
+                            <dd>
+                              {data.operations.supportChannel} ·{" "}
+                              {data.operations.responseTime}
+                            </dd>
+                            <dt>Business categories</dt>
+                            <dd>
+                              {data.businessCategories.join(", ") ||
+                                "Not applicable"}
+                            </dd>
+                            <dt>Private identity</dt>
+                            <dd>
+                              NIN ending {data.nin.slice(-4)} · portrait{" "}
+                              {data.portraitDocumentId ? "uploaded" : "missing"}
+                            </dd>
+                          </dl>
+                          <details
+                            open={termsOpen}
+                            onToggle={(event) =>
+                              setTermsOpen(event.currentTarget.open)
+                            }
+                          >
+                            <summary>Agent terms · {termsVersion}</summary>
+                            <div className="agent-terms">
+                              <h3>Accurate information and review</h3>
+                              <p>
+                                Submit your own identity evidence and truthful
+                                details. Authorized reviewers may request
+                                corrections. Approval is separate from public
+                                badges, publishing capabilities and payout
+                                eligibility.
+                              </p>
+                              <h3>Eligibility and safety</h3>
+                              <p>
+                                Applicants must be at least 16. A guardian must
+                                independently approve participation for
+                                applicants under 18. Keep your account private
+                                and follow your institution’s rules and the
+                                service rules.
+                              </p>
+                              <h3>Selling and the free period</h3>
+                              <p>
+                                New eligible sellers may claim a twelve-month
+                                store trial after approval. The account records
+                                the actual claim and expiry dates. Commission
+                                may apply. Paid billing does not start
+                                automatically. Signing in again does not reset
+                                the trial.
+                              </p>
+                              <h3>Orders and earnings</h3>
+                              <p>
+                                Describe services accurately, fulfil commitments
+                                and respond to disputes. Payouts require
+                                approved identity and verified payout details.
+                                Refunds and review holds can affect available
+                                earnings.
+                              </p>
+                              <h3>Privacy and support</h3>
+                              <p>
+                                Identity documents and bank details are not
+                                public profile information. Request corrections
+                                or account assistance through KampusOne support.
+                                Operational, safety and payment records are
+                                retained as required by platform policy.
+                              </p>
+                            </div>
+                          </details>
+                          <label className="checkbox">
+                            <input
+                              type="checkbox"
+                              checked={data.publishContacts}
+                              onChange={(event) =>
+                                update("publishContacts", event.target.checked)
+                              }
+                            />
+                            Show my phone and WhatsApp numbers on my approved
+                            business profile. Public contacts must be Nigerian
+                            mobile numbers. I can change them later.
+                          </label>
+                          {fieldErrors.publishContacts && (
+                            <span className="field-error" role="alert">
+                              {fieldErrors.publishContacts}
+                            </span>
+                          )}
+                          {!privateIdentityReady && (
+                            <p className="workspace-notice" role="status">
+                              Private identity submission is being connected.
+                              Save your application and return shortly.
+                            </p>
+                          )}
+
+                          <label className="checkbox">
+                            <input
+                              required
+                              type="checkbox"
+                              checked={terms}
+                              onChange={(event) =>
+                                setTerms(event.target.checked)
+                              }
+                            />
+                            I have reviewed and accept the agent terms, version{" "}
+                            {termsVersion}.
+                          </label>
+                        </>
                       )}
-                      <label>Where did you hear about KampusOne?<select value={data.heardSource} onChange={e=>update('heardSource',e.target.value)}><option value="">Choose an option</option>{['Facebook','TikTok','WhatsApp','Instagram','Friends','Other'].map(name=><option key={name} value={name.toUpperCase()}>{name}</option>)}</select></label>
-                      {data.heardSource==='OTHER'?<label>Tell us where<input value={data.heardOther} maxLength={240} onChange={e=>update('heardOther',e.target.value)}/></label>:null}
-                      <label className="checkbox">
-                        <input
-                          required
-                          type="checkbox"
-                          checked={terms}
-                          onChange={(event) => setTerms(event.target.checked)}
-                        />
-                        I have reviewed and accept the agent terms, version{" "}
-                        {termsVersion}.
-                      </label>
-                    </>
-                  )}
-                </fieldset>
-                <div className="form-actions">
-                  {step > 0 && (
+                    </fieldset>
+                  </div>
+                  <div className={styles.actions}>
+                    {step > 0 && (
+                      <button
+                        type="button"
+                        className="button button--secondary"
+                        disabled={busy}
+                        onClick={() => visit(step - 1)}
+                      >
+                        Back
+                      </button>
+                    )}
                     <button
-                      type="button"
-                      className="button button--secondary"
-                      disabled={busy}
-                      onClick={() => {
-                        setStep((current) => current - 1);
-                        setError("");
-                        setFieldErrors({});
-                      }}
+                      type="submit"
+                      className="button button--primary"
+                      disabled={
+                        busy || (review && (!terms || !privateIdentityReady))
+                      }
                     >
-                      Back
+                      {busy
+                        ? "Please wait…"
+                        : review
+                          ? "Submit application"
+                          : "Continue"}
                     </button>
-                  )}
+                  </div>
                   <button
                     type="button"
-                    className="text-button"
-                    disabled={busy}
+                    className={styles.save}
                     onClick={() => void saveForLater()}
+                    disabled={busy}
                   >
                     Save for later
                   </button>
-                  <button
-                    className="button button--primary"
-                    disabled={
-                      busy || (step === 4 && (!terms || !privateIdentityReady))
-                    }
-                  >
-                    {busy
-                      ? "Saving…"
-                      : step === 4
-                        ? "Submit application"
-                        : "Continue"}
-                  </button>
-                </div>
-              </form>
-            )}
+                </form>
+              )}
+            </div>
+          </div>
+          {applications.length > 0 && (
             <section className="application-history">
               <h2>Your applications</h2>
-              {!applications.length && (
-                <p className="muted">
-                  Your submitted applications will appear here.
-                </p>
-              )}
               {applications.map((application) => (
                 <div className="application-history__row" key={application.id}>
                   <div>
@@ -1398,8 +1693,8 @@ export function AgentApplication() {
                 </div>
               ))}
             </section>
-          </section>
-        </div>
+          )}
+        </>
       )}
     </AgentIntakeShell>
   );

@@ -74,3 +74,6 @@ img{max-width:100%}
 @media(max-width:960px){.k-nav,.k-signin{display:none}.k-menu{display:block}.k-header-end{gap:10px}}
 @media(max-width:860px){.k-footer>.k-wrap{grid-template-columns:1fr}.k-two{grid-template-columns:1fr}.k-story-lead>a{grid-template-columns:1fr;gap:18px}}
 @media(max-width:600px){.k-footer-links{grid-template-columns:1fr 1fr}.k-header{height:62px}.is-over>main{margin-top:-62px}.k-logo img{height:29px}.k-button{min-height:52px;padding:0 22px}.k-button-small{min-height:44px;padding:0 14px}.k-story:not(.k-story-lead) .k-story-text>span{display:none}}
+
+@font-face{font-family:"K1 Caveat";src:url("/assets/fonts/caveat-600.ttf") format("truetype");font-style:normal;font-weight:400 700;font-display:swap}
+:root{--script:"K1 Caveat",cursive}

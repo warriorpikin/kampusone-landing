@@ -48,7 +48,7 @@ try {
   }
   await button("Teach").click();
   await page.getByText(/Turn a hard topic/).waitFor();
-  await button("Next role").click();
+  await button("Deliver").click();
   await page.getByText(/Pick up an order/).waitFor();
   await page.goto(origin + "/signup");
   assert.ok(await page.getByRole("button", { name:/Continue with Apple/ }).isDisabled());
@@ -64,7 +64,7 @@ try {
   await page.waitForURL("**/account");
   await page.getByText(session.user.email).waitFor();
   await page.goto(origin + "/agents");
-  await page.getByRole("heading", { name:"Agent application", exact:true }).waitFor();
+  await page.getByRole("heading", { name:/Choose your role/i }).waitFor();
   await page.locator(".application-layout").waitFor();
   await wideEnough();
   await page.goto(origin+"/account");

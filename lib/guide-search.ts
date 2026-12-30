@@ -10,7 +10,8 @@ const aliases: Record<string,string> = {
   classe:'class', classroom:'hall', theatre:'hall', lecture:'class',
   lesson:'tutorial', calculating:'calculate', calculator:'calculate',
   library:'library', direction:'route', roomies:'roommate', roommate:'roommate',
-  uni:'school', university:'school', verify:'verification',
+  uni:'school', university:'school', universitie:'school', poly:'polytechnic',
+  countrie:'country', assistance:'support', verify:'verification',
   plans:'plan', cost:'price', pricing:'price', subscription:'plan',
   mark:'grade', material:'resource', text:'text', conversation:'chat',
   revision:'study', payment:'payment', application:'apply', selling:'sell',
@@ -20,6 +21,10 @@ const normalize=(t:string)=>Object.hasOwn(aliases,t)?aliases[t]:t;
 const terms = (s:string) => [...new Set(
   s.slice(0, 800).toLowerCase().normalize('NFKD')
     .replace(/campus\s*one|kampus\s*one/g,'kampusone')
+    .replace(/\bwhere (?:did )?kampusone (?:first )?start(?:ed)?\b/g,'where founded')
+    .replace(/\b(?:can i use (?:kampusone|this|it|the app|this app)|does (?:kampusone|it|the app|this app) work|can i sign up) (?:in|from)\b/g,'available in')
+    .replace(/\b(?:can.t|cannot|couldn.t) find (?:my )?(?:school|college|university|polytechnic|institution)\b/g,'missing school')
+    .replace(/\b(?:school|college|university|polytechnic|institution) (?:(?:is )?missing|(?:isn.t|not|is not) listed)\b/g,'missing school')
     .replace(/\b(?:find|book) (?:a |my )?tutor\b/g,'tutor booking')
     .replace(/\bscan (?:the |my |a )?(?:timetable|schedule)\b/g,'import timetable')
     .replace(/\bsaved lessons\b/g,'library tutorial')
@@ -85,6 +90,8 @@ export function matches(text:string, mode:'search'|'answer'='search') {
   const total=sum(query);
   return docs.map(({guide,samples,words,body})=>{
     const exact=query.filter(q=>words.has(q));
+    // A place name on its own is weak evidence for an unrelated question.
+    if(mode==='answer'&&query.length>1&&exact.length===1&&/^(nigeria|africa|country)$/.test(exact[0]))return {guide,score:0};
     const match=sum(exact)/total;
     const prefix=mode==='search'?query.filter(q=>q.length>1&&!words.has(q)&&[...words].some(w=>w.startsWith(q))):[];
     const relevance=sum(query.filter(q=>body.has(q)))/total;

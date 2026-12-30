@@ -31,11 +31,23 @@ try{
   const all=page.locator('main a[href^="/docs/"]');
   const count=await all.count();
   assert.ok(count>=50);
-  for(const [width,height] of [[360,800],[768,1024],[1440,920],[3440,1440]]){
+  for(const [width,height] of [[320,640],[360,800],[768,1024],[1440,920],[3440,1440]]){
     await page.setViewportSize({width,height});
     await page.evaluate(()=>window.scrollTo(0,0));
     await checkWidth(width);
     if(width===360||width===1440)await screenshot('docs-'+width);
+    await page.getByRole('search').getByRole('button',{name:'Ask Kira'}).click();
+    await dialog.getByText('What would you like to do?').waitFor();
+    if(width===320||width===360||width===1440)await screenshot('welcome-'+width);
+    assert.ok(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+    await question.fill('How do I');
+    await question.press('Shift+Enter');
+    await question.pressSequentially('find the calculator?');
+    assert.equal(await question.inputValue(),'How do I\nfind the calculator?');
+    await dialog.getByRole('button',{name:'Send question'}).click();
+    await dialog.getByText('Use the scientific calculator',{exact:true}).waitFor();
+    await dialog.getByRole('button',{name:'Clear',exact:true}).click();
+    await dialog.getByRole('button',{name:'Close Kira'}).click();
     await search.fill('Where is the calcuator?');
     await page.locator('#guide-results a').first().waitFor();
     assert.equal(await page.locator('#guide-results a').first().getAttribute('href'),'/docs/calculator');
