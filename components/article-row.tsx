@@ -6,8 +6,12 @@ import s from './blog-layout.module.css';
 
 export function Byline({article:a}:{article:Article}){
  const author=a.author_name.trim();
- const photo=/^(igiehon gideon aisosa|gideon igiehon aisosa)$/i.test(author)?'/assets/images/team/gideon-kampusone-team-640.webp':null;
- const team=/kampusone/i.test(author);
+ const id=a.author_photo;
+ const photo=id ? (['gideon','orobosa','joshua'].includes(id)
+   ? '/assets/images/team/'+id+'-kampusone-team-640.webp'
+   : '/api/v1/website/team/photo/'+encodeURIComponent(id))
+   : /^(igiehon gideon aisosa|gideon igiehon aisosa)$/i.test(author)?'/assets/images/team/gideon-kampusone-team-640.webp':null;
+ const team=!photo&&/kampusone/i.test(author);
  return <span className={s.byline}>
   {photo||team?<img loading="lazy" className={team?s.icon:s.portrait} width="34" height="34" alt="" src={photo||'/assets/brand/K1_symbol_white.svg'}/>:null}
   <span>{author?<strong>{author===author.toUpperCase()?author.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()):author}</strong>:null}

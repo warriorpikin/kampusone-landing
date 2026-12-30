@@ -21,7 +21,7 @@ void main(){
   float t=time*.57;
   vec2 ratio=size/min(size.x,size.y);
   vec2 p=(pos-.5)*ratio;
-  vec2 anchor=vec2(.09+.21*sin(t*.73),-.04+.09*sin(t*1.12))*ratio + pointer;
+  vec2 anchor=(pointer-.5)*ratio;
   // Two rolling wave fronts with a broad convex centre and a fine meniscus.
   vec2 q=p-anchor;
   q.y+=.046*sin(q.x*5.8-t*1.7)+.068*q.x;
@@ -53,7 +53,11 @@ export function campusGlass(host: HTMLElement) {
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
   const image=new Image();
-  let closed=false,visible=false,raf=0,last=0,elapsed=0,tx=0,ty=0,x=0,y=0;
+  let closed=false,visible=false,raf=0,last=0,elapsed=0,attempted=false;
+  let width=0,height=0;
+  let x=.59,y=.46,tx=x,ty=y,activeUntil=0;
+  let contact:number|null=null;
+  const glint=host.querySelector<HTMLElement>('.day-glint')!;
   let draw:((time:number)=>void)|undefined;
   let dispose:(()=>void)|undefined;
   const render=()=>{
@@ -94,16 +98,29 @@ export function campusGlass(host: HTMLElement) {
   };
   function frame(now:number){
     raf=0;
-    if(closed||!visible||document.hidden||still.matches||!draw)return;
-    if(!last||now-last>=32){
-      elapsed+=last?Math.min(80,now-last)/1000:0;
-      last=now;x+=(tx-x)*.075;y+=(ty-y)*.075;
-      draw(elapsed);
+    if(closed||!visible||document.hidden||still.matches)return;
+    const tracking=contact!==null||now<activeUntil;
+    if(!last||now-last>=(tracking?15:32)){
+      const dt=last?Math.min(80,now-last):16;
+      last=now;elapsed+=dt/1000;
+      // Keep the idle path moving behind the gesture. Release blends to its
+      // current position instead of snapping back or restarting the animation.
+      const t=elapsed*.57;
+      const targetX=tracking?tx:.59+.21*Math.sin(t*.73);
+      const targetY=tracking?ty:.46+.09*Math.sin(t*1.12);
+      const ease=1-Math.exp(-dt/(tracking?72:480));
+      x+=(targetX-x)*ease;y+=(targetY-y)*ease;
+      if(draw)draw(elapsed);
+      else {
+        glint.style.setProperty('--lens-x',x*width+'px');
+        glint.style.setProperty('--lens-y',y*height+'px');
+      }
     }
     raf=requestAnimationFrame(frame);
   }
   function resize(){
     const w=host.clientWidth,h=host.clientHeight;
+    width=w;height=h;
     const scale=Math.min(1.6,devicePixelRatio,Math.sqrt(1850000/Math.max(1,w*h)));
     canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
     draw?.(elapsed);
@@ -111,12 +128,29 @@ export function campusGlass(host: HTMLElement) {
   function schedule(){
     if(closed)return;
     if(!visible||document.hidden||still.matches){
-      cancelAnimationFrame(raf);raf=last=0;return;
+      cancelAnimationFrame(raf);raf=last=activeUntil=0;contact=null;return;
     }
-    if(!draw&&image.naturalWidth){render();resize();}
-    if(!raf&&draw)raf=requestAnimationFrame(frame);
+    if(!attempted&&image.naturalWidth){attempted=true;render();resize();}
+    if(!raf)raf=requestAnimationFrame(frame);
   }
-  const pointer=(e:PointerEvent)=>{if(e.pointerType==='mouse'){tx=(e.clientX/innerWidth-.5)*.27;ty=(e.clientY/innerHeight-.5)*.24}};
+  const pointer=(e:PointerEvent)=>{
+    if(!e.isPrimary||still.matches||!visible)return;
+    if(e.pointerType!=='mouse'){
+      if(e.type==='pointerdown')contact=e.pointerId;
+      if(contact!==e.pointerId)return;
+    }else if(contact!==null)return;
+    const bounds=host.getBoundingClientRect();
+    if(!bounds.width||!bounds.height)return;
+    tx=Math.min(.98,Math.max(.02,(e.clientX-bounds.left)/bounds.width));
+    ty=Math.min(.98,Math.max(.02,(e.clientY-bounds.top)/bounds.height));
+    activeUntil=performance.now()+360;
+  };
+  const release=(e:PointerEvent)=>{
+    if(contact!==null&&contact!==e.pointerId)return;
+    if(e.pointerType==='mouse'&&e.type==='pointerup')return;
+    contact=null;activeUntil=0;
+  };
+  const endEvents=['pointerup','pointerleave','pointercancel','lostpointercapture'] as const;
   const lost=(event:Event)=>{event.preventDefault();host.removeAttribute('data-glass');draw=undefined;canvas.remove()};
   canvas.addEventListener('webglcontextlost',lost);
   const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()});
@@ -124,11 +158,16 @@ export function campusGlass(host: HTMLElement) {
   io.observe(host);ro.observe(host);
   still.addEventListener('change',schedule);
   document.addEventListener('visibilitychange',schedule);
+  host.addEventListener('pointerdown',pointer,{passive:true});
+  for(const event of endEvents)host.addEventListener(event,release,{passive:true});
   host.addEventListener('pointermove',pointer,{passive:true});
   image.onload=schedule;image.src='/campus/walkway.webp';
   return ()=>{
     closed=true;cancelAnimationFrame(raf);io.disconnect();ro.disconnect();image.onload=null;
     document.removeEventListener('visibilitychange',schedule);still.removeEventListener('change',schedule);
+    host.removeEventListener('pointerdown',pointer);
+    for(const event of endEvents)host.removeEventListener(event,release);
+    glint.style.removeProperty('--lens-x');glint.style.removeProperty('--lens-y');
     host.removeEventListener('pointermove',pointer);canvas.removeEventListener('webglcontextlost',lost);
     dispose?.();canvas.remove();host.removeAttribute('data-glass');
   };

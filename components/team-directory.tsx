@@ -20,13 +20,15 @@ function Portrait({ person, eager }: { person: Person; eager: boolean }) {
 }
 
 export function TeamDirectory({ people, page }: { people: Person[]; page: boolean }) {
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState(() => Math.max(0, people.findIndex(person => person.id === "gideon")));
   const start = useRef<[number, number] | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const active = Math.min(selected, people.length - 1);
   const offset = (step: number) => (active + step + people.length) % people.length;
   const move = (step: number) => setSelected(offset(step));
   const current = people[active];
+  // Render a small fan in roster order, even when there are many published members.
+  const stack = Array.from({ length: Math.min(people.length, 4) }, (_, depth) => people[offset(depth)]);
   const choose = (index: number) => {
     setSelected(index);
     if (stage.current && stage.current.getBoundingClientRect().bottom < 145) {
@@ -36,19 +38,33 @@ export function TeamDirectory({ people, page }: { people: Person[]; page: boolea
   return <div className={styles.directory}>
     <div className={styles.stage} ref={stage}>
       <div className={styles.portraits}
-        onTouchStart={event => { const point = event.touches[0]; start.current = [point.clientX, point.clientY]; }}
+        onTouchStart={event => {
+          const point = event.touches[0];
+          start.current = event.touches.length === 1 ? [point.clientX, point.clientY] : null;
+        }}
+        onTouchCancel={() => { start.current = null; }}
         onTouchEnd={event => {
           if (!start.current) return;
           const point = event.changedTouches[0], dx = point.clientX - start.current[0], dy = point.clientY - start.current[1];
-          if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+          if (Math.abs(dx) > 42 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
           start.current = null;
         }}
       >
-        {/* Keep just the current portrait and its neighbours loaded, even for a large team. */}
-        {people.map((person, i) => [active, offset(-1), offset(1)].includes(i) && <div key={person.id + person.photo} className={styles.frame} aria-hidden={i !== active}>
-          <Portrait person={person} eager={page && i === 0} />
-        </div>)}
+        {stack.map((person, depth) => (
+          <div key={person.id + person.photo} className={styles.frame} data-depth={depth} aria-hidden={depth !== 0}>
+            <Portrait person={person} eager={page && depth === 0} />
+          </div>
+        ))}
       </div>
+      {people.length > 1 && <div className={styles.controls} role="group" aria-label="Team portraits">
+        <button type="button" onClick={() => move(-1)} aria-label="Previous team member">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <span aria-hidden="true">{String(active + 1).padStart(2, "0")} / {String(people.length).padStart(2, "0")}</span>
+        <button type="button" onClick={() => move(1)} aria-label="Next team member">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>}
       <span className={styles.sr} aria-live="polite" aria-atomic="true">{current.name}, {current.role}.</span>
     </div>
     <ol aria-label="Team members" className={styles.roster} onKeyDown={e=>{

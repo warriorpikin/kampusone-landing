@@ -56,6 +56,7 @@ function Reply({turn,onClose,ask,preview}:{
 export function KiraHelp(){
   const panel=useRef<HTMLDialogElement>(null);
   const input=useRef<HTMLTextAreaElement>(null);
+  const conversation=useRef<HTMLDivElement>(null);
   const latest=useRef<HTMLDivElement>(null);
   const history=useRef<Turn[]>([]);
   const busy=useRef(false);
@@ -88,11 +89,19 @@ export function KiraHelp(){
   useEffect(()=>{
     const dialog=panel.current;
     const viewport=window.visualViewport;
-    // Keep the composer in the visible part of a mobile screen while typing.
+    // Mobile browsers can pan their visual viewport as well as shrink it for
+    // the keyboard. Let pinch zoom work normally without reflowing the chat.
+    let frame=0;
     const fit=()=>{
-      if(!dialog?.open||!viewport)return;
+      if(!dialog?.open||!viewport||viewport.scale!==1||!viewport.height)return;
+      const top=Math.max(0,viewport.offsetTop);
       dialog.style.setProperty('--chat-height',viewport.height+'px');
-      dialog.style.setProperty('--chat-bottom',Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)+'px');
+      dialog.style.setProperty('--chat-top',top+'px');
+      dialog.style.setProperty('--chat-bottom',Math.max(0,window.innerHeight-viewport.height-top)+'px');
+    };
+    const scheduleFit=()=>{
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(fit);
     };
     const open=(event:Event)=>{
       if(!dialog)return;
@@ -103,12 +112,15 @@ export function KiraHelp(){
       const text=(event as CustomEvent<unknown>).detail;
       if(typeof text==='string'&&text.trim())void ask(text);
     };
-    viewport?.addEventListener('resize',fit);
-    viewport?.addEventListener('scroll',fit);
+    viewport?.addEventListener('resize',scheduleFit);
+    viewport?.addEventListener('scroll',scheduleFit);
+    window.addEventListener('resize',scheduleFit);
     window.addEventListener('kampusone:ask',open);
     return ()=>{
-      viewport?.removeEventListener('resize',fit);
-      viewport?.removeEventListener('scroll',fit);
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener('resize',scheduleFit);
+      viewport?.removeEventListener('scroll',scheduleFit);
+      window.removeEventListener('resize',scheduleFit);
       window.removeEventListener('kampusone:ask',open);
       dialog?.close();
     };
@@ -116,14 +128,25 @@ export function KiraHelp(){
 
   useEffect(()=>{
     if(!panel.current?.open)return;
-    latest.current?.scrollIntoView({block:'start',behavior:'instant'});
+    // Only scroll the transcript. scrollIntoView also pans the document
+    // while the on-screen keyboard is settling on some mobile browsers.
+    const log=conversation.current,turn=latest.current;
+    if(log&&turn){
+      const start=turn.getBoundingClientRect().top-log.getBoundingClientRect().top;
+      const questionHeight=turn.firstElementChild?.clientHeight??0;
+      const skip=pending ? 0 : Math.max(0,questionHeight-log.clientHeight*.3);
+      log.scrollTop+=start+skip-12;
+    }else if(log)log.scrollTop=0;
     if(!pending&&matchMedia('(pointer: fine)').matches)input.current?.focus({preventScroll:true});
   },[turns,pending]);
   useEffect(()=>{
     const field=input.current;
     if(!field)return;
     field.style.height='auto';
-    if(value)field.style.height=field.scrollHeight+'px';
+    if(value){
+      field.style.height=field.scrollHeight+'px';
+      if(field.selectionStart===value.length)field.scrollTop=field.scrollHeight;
+    }
   },[value]);
 
   const close=()=>panel.current?.close();
@@ -149,7 +172,7 @@ export function KiraHelp(){
           <LineIcon d="M6 6l12 12M6 18L18 6"/>
         </button>
       </div>
-      <div className={css.log} inert={!!expanded} role="log" aria-label="Conversation with Kira" aria-live="polite">
+      <div ref={conversation} className={css.log} inert={!!expanded} role="log" aria-label="Conversation with Kira" aria-live="polite">
         <div className={css.welcome}>
           <div className={css.bubble}>
             <span>Hi there!</span>
@@ -171,7 +194,7 @@ export function KiraHelp(){
       </div>
       <form className={css.form} inert={!!expanded} onSubmit={e=>{e.preventDefault();void ask(value)}}>
         <div>
-          <textarea ref={input} rows={1} maxLength={320} aria-label="Ask Kira about KampusOne" autoComplete="off" placeholder="Message Kira…"
+          <textarea ref={input} rows={1} maxLength={320} aria-label="Ask Kira about KampusOne" aria-describedby="kira-warning" enterKeyHint="send" autoComplete="off" placeholder="Message Kira…"
             value={value} onChange={e=>write(e.target.value)} onKeyDown={e=>{
               if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){
                 e.preventDefault();void ask(value);
@@ -179,7 +202,7 @@ export function KiraHelp(){
             }}/>
           <button aria-label="Send question" disabled={!!pending||!value.trim()}>Send</button>
         </div>
-        <small>Public guides only. Keep passwords and codes private.</small>
+        <small id="kira-warning">Public guides only. Keep passwords and codes private.</small>
       </form>
       {expanded?.image&&<button autoFocus className={css.expanded} aria-label="Return to conversation" onClick={()=>zoom(undefined)}>
         <Image src={expanded.image} alt={expanded.alt??expanded.title} width={expanded.imageWidth} height={expanded.imageHeight} unoptimized/>

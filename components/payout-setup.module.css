@@ -1,0 +1,83 @@
+.workspace :global(.agent-workspace) {
+  width:min(100% - var(--gutter) * 2,1100px);
+  min-width:0;
+  padding-top:8px;
+  font-family:var(--text);
+  letter-spacing:-.02em;
+}
+.workspace :global(.agent-workspace .portal-header) {gap:15px;margin-block:22px 34px}
+.workspace :global(.agent-workspace .portal-header h1) {
+  font-size:clamp(30px,3.9vw,48px);
+  letter-spacing:-.055em;
+  line-height:1.1;
+}
+.workspace :global(.agent-workspace .portal-header p) {margin-bottom:0}
+.workspace :global(.portal-header button) {font-size:14px}
+.columns {display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1fr);align-items:start;gap:clamp(25px,6vw,88px)}
+.accounts article {padding-block:20px;border-top:1px solid #e4d7cb;overflow-wrap:anywhere}
+.accounts span {text-transform:capitalize;color:#993f1f;font-weight:600;font-size:14px}
+.workspace .accounts h2 {font:600 20px/1.25 var(--text);letter-spacing:-.04em;margin:4px 0 6px}
+.accounts article p {color:#61564e;margin:3px 0 0;line-height:1.45;font-size:14px}
+.workspace :global(.agent-workspace) .bankForm {
+  max-width:none;
+  margin-top:0;
+  border-radius:22px;
+  padding:clamp(16px,4vw,30px);
+  font-family:var(--text);
+}
+.workspace .bankForm fieldset {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:17px;
+  border:none;
+  min-width:0;
+  padding:0;
+  margin:0;
+}
+.workspace .bankForm fieldset h2 {font:600 clamp(21px,4vw,25px)/1.22 var(--text);letter-spacing:-.045em;margin:0 0 6px}
+.workspace .bankForm fieldset label {font-size:14px;line-height:1.45;font-weight:600;color:#48392f;min-width:0}
+.workspace .bankForm fieldset label :is(select,input:not([type=checkbox])) {
+  min-width:0;
+  width:100%;
+  min-height:48px;
+  border-radius:12px;
+  padding:11px 12px;
+  font:400 16px/1.4 var(--text);
+}
+.workspace .bankForm fieldset label:has(input[type=checkbox]) {
+  align-items:center;
+  padding-block:3px;
+  min-height:44px;
+  font-weight:450;
+  cursor:pointer;
+}
+.workspace .bankForm fieldset label input[type=checkbox] {
+  flex:0 0 20px;
+  width:20px;
+  height:20px;
+  min-height:20px;
+  padding:0;
+  margin:0 4px 0 0;
+  accent-color:#a8462e;
+  cursor:pointer;
+}
+.workspace .bankForm fieldset button[type=submit] {
+  width:100%;
+  min-height:48px;
+  border-radius:28px;
+  font-size:15px;
+  line-height:1.3;
+  background:linear-gradient(125deg,#b74620,#903319);
+}
+
+@media(max-width:760px) {
+ .columns {grid-template-columns:minmax(0,1fr);gap:6px}
+ .workspace :global(.agent-workspace .portal-header) {margin-bottom:20px}
+ .workspace :global(.agent-workspace .portal-header h1) {font-size:32px}
+ .workspace :global(.agent-workspace .portal-header button) {min-height:42px;font-size:14px}
+ .accounts article {padding-block:12px 18px}
+ .workspace .accounts h2 {font-size:18px}
+}
+.workspace .bankForm input[type=checkbox]:focus:not(:focus-visible) {outline:none}
+.workspace .bankForm input[type=checkbox]:focus-visible {outline:2px solid #9d3d20;outline-offset:4px}
+.workspace .bankForm :is(input,select,button) {scroll-margin-block:85px}

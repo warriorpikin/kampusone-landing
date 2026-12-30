@@ -1,5 +1,7 @@
 'use client';
-import {useEffect,useRef} from 'react';
+import {StorySound} from './story-sound';
+import styles from './precious.module.css';
+import {useEffect,useRef,useState} from 'react';
 import {PrintObject} from './campus-day';
 import {Action} from './buttons';
 
@@ -10,22 +12,37 @@ const pieces=Array.from({length:28},(_,i)=>i);
 const path=Array.from({length:20},(_,i)=>i);
 
 export function Precious(){
- const host=useRef<HTMLElement>(null);
+ const host=useRef<HTMLElement>(null),audio=useRef<StorySound|null>(null);
+ const [sound,setSound]=useState<'off'|'on'|'loading'|'retry'>('off');
+ async function toggleSound(){
+  const player=audio.current;
+  if(!player)return;
+  if(sound==='on'){player.mute();setSound('off');return}
+  setSound('loading');
+  try{await player.enable();if(player===audio.current)setSound('on')}
+  catch{if(player===audio.current)setSound('retry')}
+ }
  useEffect(()=>{
   const section=host.current!, scene=section.querySelector<HTMLElement>('.drop-frame')!;
   const moving=(sel:string)=>Array.from(scene.querySelectorAll<HTMLElement>(sel));
   const debris=moving('.shard'),props=moving('.prop'),trail=moving('.path-step');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const player=new StorySound();
+  audio.current=player;
+  const visibility=()=>{if(document.hidden)player.stop()};
+  document.addEventListener('visibilitychange',visibility);
   let handle=0,inside=false;
   function paint(){
    handle=0;
    if(reduced.matches){
+    player.update(0);
     scene.removeAttribute('style');
     scene.removeAttribute('data-arrived');
     return;
    }
    if(!inside)return;
    const r=section.getBoundingClientRect(),f=range(-r.top/Math.max(r.height-scene.offsetHeight,1));
+   player.update(f);
    const put=(key:string,n:number)=>scene.style.setProperty('--'+key,String(n));
    const crack=curve(.10,.193,f),fall=curve(.25,.72,f),suck=curve(.63,.815,f),light=curve(.79,.912,f);
    scene.toggleAttribute('data-arrived',f>.89);put('crack',crack);put('fall',fall);put('suck',suck);
@@ -56,9 +73,9 @@ export function Precious(){
    }
   }
   function schedule(){if(!handle&&(inside||reduced.matches))handle=requestAnimationFrame(paint)}
-  const io=new IntersectionObserver(([e])=>{inside=e.isIntersecting;schedule()},{rootMargin:'50% 0px'});
+  const io=new IntersectionObserver(([e])=>{inside=e.isIntersecting;if(!inside)player.stop();schedule()},{rootMargin:'50% 0px'});
   io.observe(section);addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);reduced.addEventListener('change',schedule);
-  return ()=>{io.disconnect();cancelAnimationFrame(handle);removeEventListener('scroll',schedule);removeEventListener('resize',schedule);reduced.removeEventListener('change',schedule)};
+  return ()=>{audio.current=null;player.dispose();document.removeEventListener('visibilitychange',visibility);io.disconnect();cancelAnimationFrame(handle);removeEventListener('scroll',schedule);removeEventListener('resize',schedule);reduced.removeEventListener('change',schedule)};
  },[]);
  return <section id="precious" ref={host} className="drop-story" aria-label="Precious finds KampusOne" data-night-surface="">
   <div className="drop-frame">
@@ -95,7 +112,11 @@ export function Precious(){
    </div>
    <div className="meet"><h2>Meet <em>Precious.</em></h2><p>She has a lecture at nine, orders to deliver and a test tomorrow.</p></div>
    <p className="journey">Precious is on her way to becoming <span>a planned student.</span></p>
-   <div className="arrival"><h2>She found <em>KampusOne.</em></h2><Action href="/download">Get the app</Action></div>
+   <div className="arrival"><h2>She found <em>KampusOne.</em></h2><p className={styles.invitation}>Get the full Precious experience.</p><Action href="/download">Get the app</Action></div>
+   <button className={styles.sound} type="button" aria-label="Story sound" aria-pressed={sound==='on'} disabled={sound==='loading'} onClick={toggleSound}>
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d={sound==='on'?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6'}/></svg>
+    <span aria-live="polite">{sound==='retry'?'Retry sound':sound==='loading'?'Loading…':sound==='on'?'Sound on':'Sound off'}</span>
+   </button>
    <a href="#features" className="skip-story">Skip story</a>
   </div>
  </section>

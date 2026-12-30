@@ -1,4 +1,4 @@
-.day-print{position:relative;isolation:isolate;overflow:clip;color:#fff9ec;background:#562c22 url('/campus/walkway.webp') center 89% / cover no-repeat;--change:0}
+.day-print{touch-action:pan-y pinch-zoom;position:relative;isolation:isolate;overflow:clip;color:#fff9ec;background:#562c22 url('/campus/walkway.webp') center 89% / cover no-repeat;--change:0}
 .day-print canvas,.day-glint,.day-print:after,.drop-frame:before,.inner-print:before,.ink-dots:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .day-print canvas{display:block}
 .day-glint{isolation:isolate;background:radial-gradient(ellipse at 55% 28%,#ffd69242,#ce552f08 46%,transparent 74%),linear-gradient(118deg,#451b1945 9%,#ae452245 49%,#a3361045);mix-blend-mode:hard-light}
@@ -143,15 +143,15 @@
 .tools-index .print-wrap,.sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:7%}
 .section-say{font-size:clamp(40px,5.7vw,105px);line-height:1.03}
 .section-say span,.support-note h3 span{color:#a34528}
-.tool-lead>p:not(.eyepoint){max-width:26em;font-size:clamp(17px,1.6vw,30px);letter-spacing:-.04em;line-height:1.35;margin:1.3em 0 1.8em}
+.tool-lead>p:not(.eyepoint){max-width:26em;font-size:clamp(16px,1.27vw,19px);letter-spacing:-.04em;line-height:1.35;margin:1.3em 0 1.8em}
 .tool-lead .go-link,.plan-review .go-link{width:fit-content}
-.tool-menu a{display:flex;align-items:center;gap:6%;padding:.66em 0;border-bottom:var(--line);font-size:clamp(20px,2vw,38px);letter-spacing:-.06em;line-height:1.2;transition:padding .3s,color .3s}
+.tool-menu a{display:flex;align-items:center;gap:6%;padding:.66em 0;border-bottom:var(--line);font-size:clamp(18px,1.55vw,25px);letter-spacing:-.06em;line-height:1.2;transition:padding .3s,color .3s}
 .tool-menu a:first-child{border-top:var(--line)}
 .tool-menu a:hover{padding-left:12px;color:var(--rust)}
 .tool-menu a svg{flex:none;width:1.15em;height:1.15em;stroke:#994527;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .sheet-grid{grid-template-columns:minmax(0,2.25fr) minmax(280px,1fr);gap:clamp(16px,2vw,38px);margin-top:clamp(32px,4vw,75px);align-items:start}
 .plan-sheet,.faq-sheet{background:#f4ede5;letter-spacing:-.035em}
-.plan-sheet .section-say,.faq-sheet .section-say{font-size:clamp(35px,4.1vw,78px)}
+.plan-sheet .section-say,.faq-sheet .section-say{font-size:clamp(32px,3.5vw,58px)}
 .plan-stack,.sheet-grid>div:first-child{display:grid;gap:16px}
 .plan-option,.plan-review,.faq-group{border-radius:clamp(25px,2.7vw,55px);background:white;position:relative}
 .plan-option{display:grid;grid-template-columns:56% 1fr;gap:4%;padding:clamp(10px,.9vw,20px);cursor:pointer}
@@ -159,12 +159,12 @@
 .plan-option:focus-within{outline:3px solid var(--rust);outline-offset:3px}
 .shade-0{--plan-base:#a43c20;--plan-glow:#e3783f}.shade-1{--plan-base:#5d514b;--plan-glow:#948270}.shade-2{--plan-base:#814435;--plan-glow:#bc7552}.shade-3{--plan-base:#35231c;--plan-glow:#77452c}.shade-4{--plan-base:#171416;--plan-glow:#594c49}
 .plan-color{display:flex;flex-direction:column;align-items:start;background:radial-gradient(ellipse at 85% 42%,var(--plan-glow),var(--plan-base) 84%);border-radius:clamp(18px,2vw,40px);padding:clamp(20px,2.2vw,45px);color:#fff;position:relative;overflow:hidden;line-height:1.2}
-.plan-color strong{font-size:clamp(24px,2vw,40px);letter-spacing:-.065em;font-weight:400}
-.plan-color strong+span{font-size:clamp(15px,1.2vw,25px);margin-top:7px;max-width:17em}
+.plan-color strong{font-size:clamp(22px,1.85vw,30px);letter-spacing:-.065em;font-weight:400}
+.plan-color strong+span{font-size:clamp(15px,1.13vw,17px);margin-top:7px;max-width:17em}
 .plan-stamp:not(:empty){border:1px solid #fff6;padding:5px 10px;font-size:14px;margin-top:15px;border-radius:22px}
-.plan-number{margin-top:auto;align-self:end;padding-top:42px;font-size:clamp(26px,2.15vw,50px);letter-spacing:-.055em}
+.plan-number{margin-top:auto;align-self:end;padding-top:42px;font-size:clamp(24px,1.95vw,34px);letter-spacing:-.055em}
 .plan-number s,.plan-number small{font-size:.61em;letter-spacing:-.04em}
-.plan-benefits{display:flex;flex-direction:column;gap:11px;line-height:1.25;padding:clamp(16px,2vw,34px) clamp(16px,1.6vw,34px) clamp(16px,1.6vw,34px) 0;font-size:clamp(15px,1.16vw,22px)}
+.plan-benefits{display:flex;flex-direction:column;gap:11px;line-height:1.25;padding:clamp(16px,2vw,34px) clamp(16px,1.6vw,34px) clamp(16px,1.6vw,34px) 0;font-size:clamp(14px,1.1vw,17px)}
 .plan-benefits span{position:relative;padding-left:1.35em}
 .plan-benefits span:before{content:'✓';position:absolute;left:0}
 .plan-benefits em{font-size:.9em;color:#8d3d24;font-style:normal}
@@ -172,7 +172,7 @@
 .plan-benefits i:before{content:"";width:26px;height:26px;border-radius:50%;background:white;box-shadow:0 0 3px #24180f50;transition:transform .25s}
 .plan-option:has(input:checked) .plan-benefits i{background:var(--ink)}
 .plan-option:has(input:checked) i:before{transform:translateX(26px)}
-.plan-review{padding:clamp(20px,2vw,46px);position:sticky;top:100px;line-height:1.4;font-size:clamp(16px,1.2vw,23px)}
+.plan-review{padding:clamp(20px,2vw,46px);position:sticky;top:100px;line-height:1.4;font-size:var(--reading)}
 .plan-review .plan-color{padding:22px;margin-top:16px}
 .plan-review p{color:#64574f}
 .review-total{font-size:clamp(30px,3vw,55px);line-height:1.15;letter-spacing:-.06em;margin:24px 0;border-top:var(--line);padding-top:18px}
@@ -180,14 +180,14 @@
 .quiet-ask{margin-top:20px;border:0;padding:0;background:none;color:var(--rust);font:inherit;cursor:pointer}
 .faq-group{padding:clamp(20px,3vw,58px)}
 .faq-group h3{font:inherit;color:#74675d;margin:0 0 20px}
-.faq-group details{border-top:var(--line);font-size:clamp(16px,1.4vw,28px)}
+.faq-group details{border-top:var(--line);font-size:clamp(16px,1.25vw,19px)}
 .faq-group summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1em;line-height:1.35;padding:1em 0;list-style:none}
 .faq-group summary::-webkit-details-marker{display:none}
 .faq-group summary:after{content:'+';font:400 24px/1 var(--text);color:#81523e}
 .faq-group details[open] summary:after{content:'−'}
 .faq-group details p{margin:0;color:#635249;font-size:.97em;letter-spacing:-.015em;max-width:60ch}
 .faq-group details a{display:inline-block;font-size:.93em;color:var(--rust);padding-block:15px 22px}
-.support-note h3{font:400 clamp(24px,2vw,40px)/1.1 var(--text);letter-spacing:-.065em;margin:.6em 0 1em}
+.support-note h3{font:400 clamp(22px,1.85vw,30px)/1.1 var(--text);letter-spacing:-.065em;margin:.6em 0 1em}
 .support-note p a{text-decoration:underline}
 .k-story .k-story-text strong{font-weight:400;letter-spacing:-.05em}
 .k-story .k-story-cover{border-radius:25px}
@@ -201,4 +201,12 @@
  .plan-number{padding-top:24px}
  .plan-review{padding:26px}
  .k-story .k-story-cover{border-radius:14px}
+}
+
+/* A shared focal point for the CSS lens and the refracted canvas. */
+.day-print:not([data-glass]) .day-glint[style*="--lens-x"]::before {
+ animation:none; transform-origin:var(--lens-x) var(--lens-y); mask-position:calc(var(--lens-x) - 33vmin) calc(var(--lens-y) - 33vmin);
+}
+.day-print:not([data-glass]) .day-glint[style*="--lens-x"]::after {
+ animation:none; background-position:calc(var(--lens-x) - 33vmin) calc(var(--lens-y) - 33vmin);
 }

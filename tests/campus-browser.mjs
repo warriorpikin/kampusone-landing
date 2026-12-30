@@ -79,7 +79,7 @@ try{
  assert.equal(await page.locator('#faq .eyepoint').evaluate(el=>getComputedStyle(el,'::before').content),'none');
  assert.match(await hero.evaluate(el=>getComputedStyle(el).backgroundImage),/walkway\.webp/);
  // The CSS lens keeps the motion available on browsers without WebGL.
- assert.ok(await hero.evaluate(el=>Boolean(el.querySelector('canvas'))||
+ assert.ok(await hero.evaluate(el=>Boolean(el.querySelector('canvas'))||el.querySelector('.day-glint').style.getPropertyValue('--lens-x')||
   getComputedStyle(el.querySelector('.day-glint'),'::before').animationName!=='none'));
  await story.locator('.stand img').evaluate(img=>img.decode());
  assert.equal(await story.locator('.escaping-ticket svg').count(),1);

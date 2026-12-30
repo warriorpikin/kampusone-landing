@@ -24,7 +24,7 @@ export default function Account() {
       <div className={styles.links}><button className={styles.primary} onClick={() => void retryRestore()}>Try again</button></div>
     </> : status === "loading" ? <p role="status">Checking your account…</p> : user ? <>
       <p className={styles.email}>{user.email}</p>
-      <p className={styles.message}>Open the app to choose your institution and finish your student profile.</p>
+      <p className={styles.nextStep}>Choose your institution and finish your student profile in the app.</p>
       <div className={styles.links}>
         <Link href="/download" className={styles.primary}>Get the app</Link>
         <Link href="/agents">Agent workspace</Link>

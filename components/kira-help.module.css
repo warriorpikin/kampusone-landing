@@ -1,5 +1,6 @@
 .panel {
   --chat-height: 100dvh;
+  --chat-top: 0px;
   --chat-bottom: 0px;
   --berry: #762f35;
   --action: linear-gradient(115deg,#ad4325,#963928 58%,var(--berry));
@@ -25,6 +26,7 @@
 :global(html):has(.panel[open]) { overflow: hidden }
 .body {
   display:grid;
+  container-type:size;
   height:100%;
   grid-template-rows: auto minmax(0,1fr) auto;
   grid-template-columns:minmax(0,1fr);
@@ -65,7 +67,9 @@
 .top button:hover { background:white; color:#602d1d }
 .log {
   min-width:0;
-  overflow:auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-anchor:none;
   overscroll-behavior:contain;
   padding:24px var(--inset) 20px;
   overflow-wrap:anywhere;
@@ -88,6 +92,8 @@
 .prompts,.more { display:flex; flex-direction:column; align-items:flex-end; margin-top:24px; gap:9px }
 .prompts button,.body .more button {
   min-height:43px;
+  max-width:100%;
+  overflow-wrap:anywhere;
   padding:10px 16px;
   text-align:left;
   font-size:14px;
@@ -118,7 +124,7 @@
 .turn strong { font:600 18px/1.26 var(--text); display:block; margin-bottom:9px; letter-spacing:-.04em }
 .body .preview { gap:15px; padding:12px; border-radius:15px; text-align:left; margin:16px 0 0; width:100%; background:linear-gradient(120deg,#f4ddc4,#fcf1e5 86%) }
 .preview img { object-fit:contain; border:1px solid #61493722; border-radius:8px; width:min(78px,34%); height:auto; box-shadow:0 3px 8px #361c0517 }
-.preview>span,.more { font-size:13px }
+.preview>span,.more { font-size:13px; min-width:0; overflow-wrap:anywhere }
 .preview span span { gap:6px; margin-top:9px; color:#8b3823; font-weight:600; flex-wrap:wrap }
 .preview span span svg { width:15px; height:15px }
 .turn ol { padding-left:1.35em; margin:15px 0 0 }
@@ -131,7 +137,7 @@
 .finding { font-size:14px; color:#775e50 }
 .form { padding:10px 14px max(12px,env(safe-area-inset-bottom)); background:linear-gradient(transparent,#fbf7f2 30%) }
 .form>div { background:white; align-items:flex-end; gap:10px; border:1px solid #c4a69299; border-radius:26px; padding:6px 6px 6px 17px; box-shadow:0 3px 10px #4525020a }
-.form textarea { resize:none; min-height:40px; max-height:115px; border:0; background:none; font:400 16px/22px var(--text); padding:9px 0; min-width:0; flex:1; color:inherit; letter-spacing:inherit }
+.form textarea { resize:none; min-height:22px; max-height:88px; overflow-y:auto; overscroll-behavior:contain; border:0; background:none; font:400 16px/22px var(--text); padding:0; margin:9px 0; min-width:0; flex:1; color:inherit; letter-spacing:inherit }
 .form textarea:focus { outline:0 }
 .form textarea::placeholder { color:#7a7068 }
 .form>div:focus-within { border-color:#bf6f54; box-shadow:0 0 0 3px #b1552920 }
@@ -142,7 +148,7 @@
 .expanded img { height:calc(100% - 92px); max-width:92%; width:auto; object-fit:contain; border-radius:13px }
 .expanded span { border-radius:24px; background:#ffffff21; color:white; padding:10px 18px }
 @media(max-width:540px) {
-  .panel { inset:auto 0 var(--chat-bottom) 0; width:100vw; height:var(--chat-height); border-radius:0 }
+  .panel { inset:var(--chat-top) 0 auto; width:100%; height:var(--chat-height); border-radius:0 }
   .top { padding-block:max(14px,env(safe-area-inset-top)) 14px; gap:9px }
   .name span { font-size:12px }
   .brand { width:44px; height:44px }
@@ -150,12 +156,24 @@
   .bubble { max-width:100%; padding:14px }
 }
 @media(max-height:550px) {
-  .panel { bottom:var(--chat-bottom); height:var(--chat-height); border-radius:0 }
+  .panel { top:var(--chat-top); bottom:auto; height:var(--chat-height); border-radius:0 }
+}
+/* Android Chrome resizes only the visual viewport for an open keyboard. */
+@container (max-height:550px) {
   .top { padding-block:8px }
   .brand { width:38px; height:38px }
   .name b { font-size:19px }
-  .form { padding-block:6px }
+  .form { padding-block:6px max(6px,env(safe-area-inset-bottom)) }
   .form small { margin-top:5px }
+  .form textarea { max-height:66px }
+}
+@container (max-height:380px) {
+  .form textarea { max-height:44px }
+}
+@container (max-height:305px) {
+  .top { padding-block:4px }
+  .name span,.brand { display:none }
+  .form small { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
 }
 @media(prefers-reduced-motion:no-preference) {
   .panel[open] { animation:open .26s cubic-bezier(.2,.8,.2,1) both; transform-origin:bottom right }

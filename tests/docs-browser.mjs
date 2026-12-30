@@ -40,6 +40,39 @@ try{
     await dialog.getByText('What would you like to do?').waitFor();
     if(width===320||width===360||width===1440)await screenshot('welcome-'+width);
     assert.ok(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+    if(width===360){
+      // Android can pan the visible region while the layout viewport stays tall.
+      const before=await page.evaluate(()=>scrollY);
+      for(const [height,top] of [[424,0],[346,75],[240,80]]){
+        await question.fill('A long question '.repeat(18));
+        await page.evaluate(([height,top])=>{
+          Object.defineProperties(visualViewport,{
+            height:{configurable:true,value:height},
+            offsetTop:{configurable:true,value:top},
+          });
+          visualViewport.dispatchEvent(new Event('resize'));
+          visualViewport.dispatchEvent(new Event('scroll'));
+        },[height,top]);
+        await page.waitForFunction(([height,top])=>{
+          const rect=document.querySelector('dialog[open]').getBoundingClientRect();
+          return rect.height===height&&rect.top===top;
+        },[height,top]);
+        const composer=await question.boundingBox();
+        assert.ok(composer.y>=top&&composer.y+composer.height<=top+height);
+        assert.ok(await dialog.getByRole('log').evaluate(el=>el.clientHeight>0&&el.scrollWidth<=el.clientWidth));
+      }
+      await question.fill('How do I find the calculator?');
+      await question.press('Enter');
+      await dialog.getByText('Use the scientific calculator',{exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>scrollY),before);
+      await dialog.getByRole('button',{name:'Clear',exact:true}).click();
+      await page.evaluate(()=>{
+        delete visualViewport.height;
+        delete visualViewport.offsetTop;
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+      await page.waitForFunction(()=>document.querySelector('dialog[open]').offsetHeight===innerHeight);
+    }
     await question.fill('How do I');
     await question.press('Shift+Enter');
     await question.pressSequentially('find the calculator?');

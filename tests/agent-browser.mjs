@@ -61,6 +61,12 @@ try {
             },
           })
         : send({ error: { code: "UNAUTHENTICATED" } }, 401);
+    if (path.endsWith("/payout-setup"))
+      return send({
+        profiles: [{ id: randomUUID(), agent_type: "VENDOR", display_name: "Campus Example", account: null }],
+        providerAvailable: true,
+      });
+    if (path.endsWith("/payout-setup/banks")) return send({ banks: [] });
     if (path.endsWith("/draft")) {
       if (req.method() === "PUT")
         draft = { ...req.postDataJSON(), updated_at: new Date().toISOString() };
@@ -224,7 +230,22 @@ try {
     await form.getByText(/Uploaded privately/).waitFor();
     await input("nin", "00000000000");
     await advance(/A photo of you/);
+    if (role === "VENDOR") {
+      await page.evaluate(() => {
+        const media = navigator.mediaDevices;
+        const open = media.getUserMedia.bind(media);
+        media.getUserMedia = async () => {
+          media.getUserMedia = open;
+          throw new DOMException("Denied by fixture", "NotAllowedError");
+        };
+      });
+    }
     await button("Open camera").click();
+    if (role === "VENDOR") {
+      await page.getByText("No permission prompt?").click();
+      await page.getByText(/If the camera is still blocked/).waitFor();
+      await button("Allow camera access").click();
+    }
     await button("Take photo").click();
     await button("Use this photo").click();
     await form.getByText("Portrait uploaded").waitFor();
@@ -274,6 +295,16 @@ try {
   await menu.getByRole("button", { name: "Sign out" }).waitFor();
   await button("Close menu").click();
   assert.equal(await page.locator("header").count(), 1);
+  await page.goto(origin + "/agents/payouts");
+  const permission = page.getByRole("checkbox", { name: /I own or am authorized/ });
+  await permission.check();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    const bounds = await permission.boundingBox();
+    assert.equal(bounds.width, 20);
+    assert.equal(bounds.height, 20);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

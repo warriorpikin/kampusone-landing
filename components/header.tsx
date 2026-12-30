@@ -36,12 +36,14 @@ export function Header(){
      const bounds=document.getElementById('precious')?.getBoundingClientRect();
      const offer=document.querySelector('.day-print');
      const inStory=bounds && bounds.top < innerHeight-20 && bounds.bottom > 20;
-     // Keep the floating control clear of form inputs and footer links on phones.
+     // Check the full launcher footprint against links and form controls on phones.
      let obstructs=false;
      if(!inStory && launcher && innerWidth<960 && !menu.current?.open){
        const r=launcher.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-       obstructs=[0,-19,19].some(dy=>document.elementsFromPoint(x,y+dy).some(el=>
-         el.closest('main :is(input,textarea,select,label,form button),footer a')));
+       const edge=launcher.offsetWidth*.38;
+       obstructs=[[0,0],[-edge,0],[edge,0],[0,-edge],[0,edge]].some(([dx,dy])=>
+         document.elementsFromPoint(x+dx,y+dy).some(el=>
+           el.closest('main :is(input,textarea,select,label,button,a,summary),footer a')));
      }
      header.classList.toggle('over-control',obstructs);
      header.classList.toggle('in-story',Boolean(inStory));

@@ -25,6 +25,18 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     assert.ok(await section.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
     if (process.env.TEAM_SCREENSHOTS) await page.screenshot({ path: process.env.TEAM_SCREENSHOTS + "/team-" + width + ".png" });
+    const portrait = section.locator('[data-depth="0"]');
+    assert.equal(await portrait.getAttribute("aria-hidden"), "false");
+    assert.equal(await portrait.evaluate(node => getComputedStyle(node).transform), "none");
+    const tilts = await section.locator('[data-depth]:not([data-depth="0"])').evaluateAll(nodes =>
+      nodes.map(node => new DOMMatrix(getComputedStyle(node).transform).b));
+    assert.equal(tilts.length, Math.min(3, count - 1));
+    assert.ok(tilts[0] > 0);
+    if (count >= 3) assert.ok(tilts[1] < 0);
+    await section.getByRole("button", { name: "Next team member" }).click();
+    await profiles.nth(1).and(section.locator('[aria-pressed="true"]')).waitFor();
+    await section.getByRole("button", { name: "Previous team member" }).click();
+    await profiles.first().and(section.locator('[aria-pressed="true"]')).waitFor();
     await profiles.first().focus();await page.keyboard.press("ArrowLeft");
     await profiles.nth(count - 1).and(section.locator('[aria-pressed="true"]')).waitFor();
     await page.keyboard.press("ArrowRight");

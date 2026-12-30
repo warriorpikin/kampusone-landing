@@ -3,8 +3,8 @@
 .docs button { border:0; padding:0; background:none; color:inherit; font:inherit; letter-spacing:inherit; cursor:pointer }
 .docs h1,.docs h2,.docs p,.screen { margin:0 }
 .docs h1,.docs h2 { font-family:var(--text); font-weight:500; line-height:1.09; letter-spacing:-.062em; text-wrap:balance }
-.docs h1 { font-size:clamp(44px,5.7vw,80px) }
-.docs h2 { font-size:clamp(29px,3vw,42px) }
+.docs h1 { font-size:var(--page-title) }
+.docs h2 { font-size:var(--section-title) }
 .head {
   padding:clamp(40px,5.5vw,75px) 0 clamp(35px,5.5vw,68px);
   background:
@@ -41,7 +41,7 @@
 .group,.results,.related { scroll-margin-top:26px }
 .group+.group { margin-top:clamp(45px,6vw,76px) }
 .group h2,.related h2 { margin-bottom:24px }
-.entry { border-top:var(--line); gap:18px; font-size:clamp(17px,1.4vw,21px); line-height:1.4; letter-spacing:-.03em; padding:17px 0; color:#52463e }
+.entry { border-top:var(--line); gap:18px; font-size:var(--reading); line-height:1.4; letter-spacing:-.03em; padding:17px 0; color:#52463e }
 .entry:last-child { border-bottom:var(--line) }
 .entry small { display:block; color:#67584f; margin-top:6px; font-size:14px; letter-spacing:-.01em }
 .results,.related { padding:clamp(44px,5vw,80px) 0; max-width:960px }
@@ -51,16 +51,16 @@
 .crumb { gap:14px; flex-wrap:wrap; padding:20px 0; border-top:var(--line); font-size:16px }
 .crumb span { opacity:.5 }
 .heading { padding:clamp(20px,3.5vw,45px) 0 }
-.heading h1 { font-size:clamp(41px,4.5vw,68px); max-width:1030px }
-.heading p { color:#5e534c; font-size:clamp(18px,1.65vw,24px); line-height:1.5; letter-spacing:-.03em; max-width:790px; margin-top:20px }
+.heading h1 { font-size:var(--page-title); max-width:1030px }
+.heading p { color:#5e534c; font-size:var(--reading); line-height:1.5; letter-spacing:-.03em; max-width:790px; margin-top:20px }
 .article { grid-template-columns:1.5fr 1fr; border-top:var(--line); padding-top:36px }
 .path,.actions { flex-wrap:wrap; gap:10px }
 .path { color:var(--brand-deep); font-weight:600; font-size:16px; line-height:1.35 }
 .path span+span:before { content:'/'; font-size:16px; font-weight:400; color:#806b59; margin-right:10px }
 .article ol { padding-left:1.5em; margin:24px 0 }
-.article li { padding:9px 0 9px 8px; line-height:1.55; font-size:clamp(17px,1.4vw,21px); scroll-margin-top:16px }
+.article li { padding:9px 0 9px 8px; line-height:1.55; font-size:var(--reading); scroll-margin-top:16px }
 .article li::marker { font-weight:600; color:var(--brand-deep) }
-.article .tip { border-left:3px solid var(--rust); padding:2px 0 2px 20px; color:#5f4e44; max-width:68ch }
+.article .tip { font-size:var(--reading); color:#5f4e44; max-width:64ch; text-wrap:pretty }
 .actions { margin-top:30px }
 .actions a { background:#a8462e }
 .actions a:hover { background:#813420 }
