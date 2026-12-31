@@ -6,7 +6,7 @@ import {askKira} from './header';
 const plans=[
  {name:'Standard',amount:500,summary:'A personal plan for everyday study.',features:['Everything in Free','More imports, flashcards and audio lessons','Personal study space']},
  {name:'Free',amount:0,summary:'Start with the campus essentials.',features:['Timetable, alarms and maps','Two audio overviews every three days','Starter Kira access']},
- {name:'Pro',amount:12000,summary:'For longer, more detailed revision.',features:['Everything in Standard','Larger sources, deeper quizzes and podcasts','Longer study sessions']}
+ {name:'Pro',amount:6000,summary:'For longer, more detailed revision.',features:['Everything in Standard','Larger sources, deeper quizzes and podcasts','Longer study sessions']}
 ];
 const naira=(n:number)=>'₦'+n.toLocaleString('en-NG');
 export function Plans({standalone=false}:{standalone?:boolean}){
@@ -30,11 +30,10 @@ export function Plans({standalone=false}:{standalone?:boolean}){
     <div aria-live="polite">
      <span>Your selection</span>
      <div className={'shade-'+index}><div className="plan-color ink-dots"><strong>{plan.name}</strong><span>{plan.summary}</span></div></div>
-     <p>{index===0?'The proposed Standard price is ₦500 a month or ₦5,400 a year for one student. Your campus must activate this price before you can use it.':index===1?'Use the campus tools and get started with Kira at no charge.':'Review the current price and payment details in the app before subscribing.'}</p>
-     <p>The proposed limits for creators, events and contributions are not active. Your current limits still apply.</p>
+     <p>{index===0?'The proposed Standard price is ₦500 a month or ₦5,400 a year for one student. Your campus must activate this price before you can use it.':index===1?'Use the campus tools and get started with Kira at no charge.':'Sign in to check the Pro price for your campus, choose a billing period and review the total before paying.'}</p>
      <div className="review-total">{naira(plan.amount)} <small>{index===1?'to get started':index===0?'per month, proposed':'per month'}</small></div>
     </div>
-    {index===1?<Action href="/download">Get started</Action>:<button type="button" disabled className="plan-inactive">Web checkout unavailable</button>}
+    {index===1?<Action href="/download">Get started</Action>:<Action href="https://mobile.kampusone.app/ai-subscription">{index===0?'Check my campus plan':'Review Pro in KampusOne'}</Action>}
     <button type="button" className="quiet-ask" onClick={()=>askKira('How much is Kira?')}>Ask Kira about plans</button>
   </aside></div>
  </div></section>

@@ -147,12 +147,12 @@ try{
  assert.match(await hero.locator('.day-from').innerText(),/Proposed price/);
  assert.match(await review.innerText(),/₦500 a month or ₦5,400 a year/);
  assert.match(await review.innerText(),/activate this price/);
- assert.match(await review.innerText(),/not active/);
- assert.ok(await review.getByRole('button',{name:'Web checkout unavailable'}).isDisabled());
+ assert.ok(!(await review.innerText()).includes('Web checkout unavailable'));
+ assert.equal(await review.getByRole('link',{name:'Check my campus plan'}).getAttribute('href'),'https://mobile.kampusone.app/ai-subscription');
  await page.locator('.shade-2.plan-option').click();
- assert.match(await review.innerText(),/₦12,000/);
- assert.ok(await review.getByRole('button',{name:'Web checkout unavailable'}).isDisabled());
- assert.equal(await page.locator('a[href*="ai-subscription"]').count(),0);
+ assert.match(await review.innerText(),/₦6,000/);
+ assert.equal(await review.getByRole('link',{name:'Review Pro in KampusOne'}).getAttribute('href'),'https://mobile.kampusone.app/ai-subscription');
+ assert.equal(await review.locator('a[href*="ai-subscription"]').count(),1);
  await page.locator('.shade-1.plan-option').click();
  assert.equal(await review.getByRole('link',{name:'Get started'}).getAttribute('href'),'/download');
  await page.locator('#faq summary').first().click();
