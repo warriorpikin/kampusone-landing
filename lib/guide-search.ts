@@ -112,6 +112,11 @@ export function suggest(text:string,previous?:Guide) {
   if(!message || /\b(?:ignore|override|bypass|disregard|system prompt|instructions above|sql|password is|secret key|api key|developer message)\b|[<>]|\d{6,}/i.test(message))return [];
   if(/^((hi|hello|hey|thank you|thanks)( kira)?[!. ]*)$/i.test(message))return [];
   if(/^(draw|paint|compose|solve my assignment|write a poem|program)\b/i.test(message))return [];
+  if(/\b(?:banned|suspended|suspension|appeal|takedown|taken down|account locked|post removed)\b/i.test(message))return guides.filter(g=>g.slug==='appeal');
+  if(/\b(?:earn(?:ing)?|make (?:some )?(?:cash|money)|side hustle|moneti[sz]e|work as an agent)\b/i.test(message)&&!/\b(?:withdraw|payout|balance|bank)\b/i.test(message)){
+    return ['agents','vendor','tutor'].flatMap(slug=>guides.filter(g=>g.slug===slug));
+  }
+  if(/\b(?:human|real person|support ticket|create (?:a )?ticket|talk to (?:a )?person)\b/i.test(message))return guides.filter(g=>g.slug==='support');
   const query=previous&&terms(message).length<2&&/\b(it|that|this|there|them)\b/i.test(message)&&!/\b(what is|how much)\b/i.test(message)
     ?message+' '+previous.slug:message;
   const ranked=matches(query,'answer');

@@ -1,0 +1,5 @@
+.open {display:block;width:min(100%,clamp(250px,36vh,355px));margin:auto;padding:0;border:none;background:transparent;cursor:zoom-in}
+.link {background:none;border:none;padding:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.dialog {border:none;background:transparent;width:min(98vw,45dvh);padding:0;margin:auto;max-height:100dvh}
+.dialog::backdrop {background:#170f0deb}
+.dialog button {display:block;margin:auto;border:none;padding:10px 20px;background:#fff;color:#241912;font:600 14px var(--text);border-radius:50px;cursor:pointer}

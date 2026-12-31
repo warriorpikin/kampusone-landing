@@ -16,9 +16,6 @@ export function Header(){
  const agent=user&&(user.roles.some(role=>['VENDOR','TUTOR','RIDER'].includes(role))||approved===user.id);
  const menu=useRef<HTMLDialogElement>(null);
  const bar=useRef<HTMLElement>(null);
- const [sound,setSound]=useState(false);
- const audio=useRef<AudioContext|null>(null);
-
  useEffect(()=>{
    const header=bar.current;
    const launcher=header?.querySelector<HTMLElement>('.kira-launch');
@@ -60,26 +57,6 @@ export function Header(){
    return ()=>{removeEventListener('kampusone:agent-approved',updateAgent);ro.disconnect();cancelAnimationFrame(frame);removeEventListener('scroll',schedule);removeEventListener('resize',schedule)};
  },[path,user]);
 
- // A short, opt-in tactile click. No audio files, and no playback on page load.
- useEffect(()=>{
-  if(!sound)return;
-  const tone=(e:Event)=>{
-    if(e.target instanceof Element&&!e.target.closest('a,button,summary,label'))return;
-    const c=audio.current;if(!c||c.state!=='running')return;
-    const osc=c.createOscillator(), gain=c.createGain(), now=c.currentTime;
-    osc.frequency.setValueAtTime(154,now);osc.frequency.exponentialRampToValueAtTime(68,now+.08);
-    gain.gain.setValueAtTime(.09,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.11);
-    osc.connect(gain);gain.connect(c.destination);osc.start();osc.stop(now+.12);
-  };
-  document.addEventListener('click',tone);return ()=>document.removeEventListener('click',tone);
- },[sound]);
- useEffect(()=>()=>{void audio.current?.close()},[]);
- function toggle(){
-  if(!sound&&window.AudioContext){
-    audio.current??=new AudioContext();void audio.current.resume();setSound(true);
-  }else setSound(false);
- }
- const soundButton=<button type="button" aria-pressed={sound} aria-label={sound?'Mute button sounds':'Enable button sounds'} title={sound?'Mute sounds':'Enable sounds'} onClick={toggle} className="orb sound-orb"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8h3l5-4c1-.7 2-.2 2 1v14c0 1-1 1.7-2 1l-5-4H3a2 2 0 0 1-2-2v-4q0-2 2-2"/><path d={sound?'M16 8q3 4 0 8m3-11q5 7 0 14':'M16.5 9.5l5 5m0-5-5 5'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"/></svg></button>;
  async function logout(){
   failed(false);
   try{await signOut();setApproved(null);menu.current?.close()}catch{failed(true)}
@@ -107,7 +84,7 @@ export function Header(){
    <button className="menu-support" type="button" onClick={()=>{menu.current?.close();askKira()}}><KiraMark/> Ask Kira</button>
    {user&&<button className="menu-logout" type="button" onClick={logout}>Sign out</button>}
    {failure&&<p role="alert">Couldn’t sign out. Please try again.</p>}
-   <div className="mobile-sound">{soundButton}<span>Button sounds {sound?'on':'off'}</span></div></div>
+   </div>
   </dialog>
  </header>
 }

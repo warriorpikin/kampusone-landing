@@ -1,7 +1,7 @@
 import {cache} from 'react';
 export const site='https://www.kampusone.app';
 export const apiOrigin=process.env.KAMPUSONE_API_ORIGIN??'https://platformp.divine-haze-54eb.workers.dev';
-export type WebsiteConfig={waitlistEnabled:boolean;waitlistAcademicContextReady?:boolean;iosUrl:string;playStoreUrl:string;android:{version:string;sizeBytes:number;sha256:string;url:string}|null};
+export type WebsiteConfig={waitlistEnabled:boolean;waitlistAcademicContextReady?:boolean;iosUrl:string;playStoreUrl:string;android?:null};
 /** Newer fields are optional: an article written before they existed still opens. */
 export type Article={id:string;slug:string;title:string;excerpt:string;body?:string;cover_url:string;cover_alt?:string;cover_urls?:string[];author_name:string;author_photo?:string|null;published_at:string;updated_at?:string;likes:number;category?:string;tags?:string[];has_video?:boolean;video_url?:string;reading_minutes?:number;seo_title?:string;seo_description?:string;hide_from_search?:boolean};
 export async function publicData<T>(path:string,seconds=60){const r=await fetch(apiOrigin+'/v1/website'+path,{next:{revalidate:seconds},signal:AbortSignal.timeout(15000)});if(r.status===404)return null;if(!r.ok)throw new Error('KampusOne could not load this page. Please try again.');return await r.json() as T;}

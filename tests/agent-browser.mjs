@@ -226,37 +226,14 @@ try {
       mimeType: "application/pdf",
       buffer: Buffer.from("fixture"),
     };
-    await form.locator("input[type=file]").setInputFiles(file);
-    await form.getByText(/Uploaded privately/).waitFor();
-    await input("nin", "00000000000");
-    await advance(/A photo of you/);
-    if (role === "VENDOR") {
-      await page.evaluate(() => {
-        const media = navigator.mediaDevices;
-        const open = media.getUserMedia.bind(media);
-        media.getUserMedia = async () => {
-          media.getUserMedia = open;
-          throw new DOMException("Denied by fixture", "NotAllowedError");
-        };
-      });
-    }
-    await button("Open camera").click();
-    if (role === "VENDOR") {
-      await page.getByText("No permission prompt?").click();
-      await page.getByText(/If the camera is still blocked/).waitFor();
-      await button("Allow camera access").click();
-    }
-    await button("Take photo").click();
-    await button("Use this photo").click();
-    await form.getByText("Portrait uploaded").waitFor();
-    if (role === "VENDOR") {
-      await advance(/Student verification/);
+    if (role !== "VENDOR") {
       await form.locator("input[type=file]").setInputFiles(file);
       await form.getByText(/Uploaded privately/).waitFor();
-      await advance(/Shop verification/);
-      await check(/Use my student/);
-    } else if (role === "RIDER") {
-      await advance(/verification/);
+    }
+    await input("nin", "00000000000");
+    assert.equal(await button("Open camera").count(),0);
+    if(role === "VENDOR" || role === "RIDER"){
+      await advance(role === "VENDOR" ? /Student verification/ : /Rider verification/);
       await form.locator("input[type=file]").setInputFiles(file);
       await form.getByText(/Uploaded privately/).waitFor();
     }
@@ -268,13 +245,14 @@ try {
     await expectTitle(/Application received/);
     assert.equal(submitted.agentType, role);
     assert.equal(submitted.displayName, "Campus Example");
-    assert.equal(submitted.portraitSource, "CAMERA");
+    assert.equal(submitted.portraitSource, undefined);
+    assert.equal(submitted.portraitDocumentId,undefined);
     assert.equal(submitted.termsAccepted, true);
-    if (role === "VENDOR")
-      assert.equal(
-        submitted.businessDocumentIds[0],
-        submitted.studentDocumentId,
-      );
+    if (role === "VENDOR") {
+      assert.equal(submitted.businessDocumentIds.length,0);
+      assert.ok(submitted.studentDocumentId);
+      assert.equal(submitted.identityDocumentId,undefined);
+    } else assert.ok(submitted.identityDocumentId);
     if (role === "RIDER")
       assert.equal(submitted.guardianEmail, "guardian@example.com");
     if (role === "TUTOR")

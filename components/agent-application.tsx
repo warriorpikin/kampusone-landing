@@ -11,7 +11,6 @@ import {
 import { usePortalAuth } from "./auth-provider";
 import { portalApi } from "@/lib/api";
 import { AgentPoster, AgentRoleChoices, roles } from "./agent-illustrations";
-import { AgentFaceCapture } from "./agent-face-capture";
 import { PhoneField, BirthDateField } from "./intake-fields";
 import { normalizeIntakePhone } from "@/lib/intake-phone";
 
@@ -117,10 +116,8 @@ function flow(data: FormValues, same: boolean): Page[] {
     add(3, "permission", "Guardian|contact", "guardianPhone", "guardianEmail");
   }
   add(3, "identity", "Confirm your|identity", "identityDocumentId", "nin");
-  add(3, "face", "A photo of|you", "portraitDocumentId");
   if (data.isStudent)
     add(3, "proof", "Student|verification", "studentDocumentId");
-  if (vendor) add(3, "documents", "Shop|verification", "businessDocumentIds");
   if (data.agentType === "RIDER")
     add(3, "rider", "Rider|verification", "riderDocumentIds");
   add(4, "source", "How we|met", "heardSource", "heardOther");
@@ -229,18 +226,8 @@ function errorsFor(
     }
   }
   if (currentStep === 3) {
-    if (data.portraitSource !== "CAMERA")
-      errors.portraitDocumentId =
-        "Take a fresh face photograph using the camera below.";
     if (!/^\d{11}$/.test(data.nin)) errors.nin = "Enter your eleven-digit NIN.";
-    if (data.agentType === "VENDOR" && !data.businessDocumentIds.length)
-      errors.businessDocumentIds =
-        "Upload school or business evidence. CAC registration is optional.";
-    for (const key of [
-      "identityDocumentId",
-      "portraitDocumentId",
-      ...(data.isStudent ? ["studentDocumentId"] : []),
-    ])
+    for (const key of [data.isStudent ? "studentDocumentId" : "identityDocumentId"])
       if (!data[key as keyof FormValues])
         errors[key] = "Add this evidence before continuing.";
     if (data.agentType === "RIDER" && !data.riderDocumentIds.length)
@@ -584,6 +571,8 @@ export function AgentApplication() {
   function values() {
     return {
       ...data,
+      portraitSource: undefined, portraitDocumentId: undefined, businessDocumentIds: [],
+      identityDocumentId: data.isStudent ? undefined : data.identityDocumentId,
       tutorSubjects: data.tutorSubjects
         .map((item) => item.trim())
         .filter(Boolean),
@@ -678,8 +667,7 @@ export function AgentApplication() {
     if (
       !["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(
         file.type,
-      ) ||
-      (key === "portraitDocumentId" && !file.type.startsWith("image/"))
+      )
     ) {
       setFieldErrors((current) => ({
         ...current,
@@ -832,9 +820,7 @@ export function AgentApplication() {
           <span className={styles.uploadMeta}>
             <strong>{title}</strong>
             <small>
-              {key === "portraitDocumentId"
-                ? "JPG, PNG or WebP"
-                : "JPG, PNG, WebP or PDF"}{" "}
+              JPG, PNG, WebP or PDF{" "}
               · up to 10 MB
             </small>
           </span>
@@ -849,18 +835,11 @@ export function AgentApplication() {
             className={styles.fileInput}
             type="file"
             aria-label={`Upload ${title}`}
-            accept={
-              key === "portraitDocumentId"
-                ? "image/jpeg,image/png,image/webp"
-                : "image/jpeg,image/png,image/webp,application/pdf"
-            }
+            accept="image/jpeg,image/png,image/webp,application/pdf"
             disabled={busy || (multiple && mediaIds.length >= limit)}
             onChange={(event) => {
               const file = event.target.files?.[0];
-              void upload(key, file).then((saved) => {
-                if (saved && key === "portraitDocumentId")
-                  update("portraitSource", "UPLOAD");
-              });
+              void upload(key, file);
               event.target.value = "";
             }}
           />
@@ -1359,7 +1338,7 @@ export function AgentApplication() {
                       )}
                       {current.id === "identity" && (
                         <>
-                          {document("identityDocumentId", "Identity document")}
+                          {!data.isStudent && document("identityDocumentId", "Identity document")}
                           {field("nin", "NIN (11 digits)")}
                           <p className="field-help">
                             {privateIdentityReady
@@ -1368,68 +1347,11 @@ export function AgentApplication() {
                           </p>
                         </>
                       )}
-                      {current.id === "face" && (
-                        <>
-                          <AgentFaceCapture
-                            hasPortrait={Boolean(data.portraitDocumentId)}
-                            disabled={busy}
-                            onUpload={async (file) => {
-                              const saved = await upload(
-                                "portraitDocumentId",
-                                file,
-                              );
-                              if (saved) update("portraitSource", "CAMERA");
-                              return saved;
-                            }}
-                          />
-
-                          {fieldErrors.portraitDocumentId && (
-                            <p className="field-error">
-                              {fieldErrors.portraitDocumentId}
-                            </p>
-                          )}
-                        </>
-                      )}
                       {current.id === "proof" &&
                         document(
                           "studentDocumentId",
-                          "Student ID or student evidence",
+                          "Student ID",
                         )}
-                      {current.id === "documents" && (
-                        <>
-                          {document(
-                            "businessDocumentIds",
-                            "School or business documents (CAC optional)",
-                          )}
-                          {data.studentDocumentId && (
-                            <label className="checkbox">
-                              <input
-                                type="checkbox"
-                                checked={data.businessDocumentIds.includes(
-                                  data.studentDocumentId,
-                                )}
-                                onChange={(event) =>
-                                  update(
-                                    "businessDocumentIds",
-                                    event.target.checked
-                                      ? [
-                                          ...new Set([
-                                            ...data.businessDocumentIds,
-                                            data.studentDocumentId,
-                                          ]),
-                                        ]
-                                      : data.businessDocumentIds.filter(
-                                          (id) => id !== data.studentDocumentId,
-                                        ),
-                                  )
-                                }
-                              />
-                              Use my student evidence as school/business
-                              evidence
-                            </label>
-                          )}
-                        </>
-                      )}
                       {current.id === "rider" &&
                         document(
                           "riderDocumentIds",
@@ -1522,8 +1444,8 @@ export function AgentApplication() {
                             </dd>
                             <dt>Private identity</dt>
                             <dd>
-                              NIN ending {data.nin.slice(-4)} · portrait{" "}
-                              {data.portraitDocumentId ? "uploaded" : "missing"}
+                              NIN ending {data.nin.slice(-4)} · {data.isStudent ? "Student ID" : "Identity document"}{" "}
+                              {(data.isStudent ? data.studentDocumentId : data.identityDocumentId) ? "uploaded" : "missing"}
                             </dd>
                           </dl>
                           <details

@@ -121,13 +121,13 @@ export function AgentsWelcome() {
         <div>
           <h3>What to bring</h3>
           <p>
-            Have your ID and Nigerian National Identification Number (NIN)
-            ready. You’ll take a photo and{" "}
+            Have your student ID or valid government ID and Nigerian National Identification Number (NIN)
+            ready. You’ll also{" "}
             {role.type === "RIDER"
               ? "add evidence for your bike and delivery work."
               : role.type === "TUTOR"
                 ? "tell us about your subjects and teaching experience."
-                : "upload a school or business document."}
+                : "describe your shop and where you sell."}
           </p>
         </div>
         <div>

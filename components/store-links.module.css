@@ -1,0 +1,6 @@
+.links {display:flex; gap:10px;flex-wrap:wrap;align-items:center;margin:24px 0}
+.links > * {display:flex;align-items:center;justify-content:center;gap:9px;background:#151311;color:#fff;border:1px solid #ffffff61;padding:9px 14px;min-height:55px;border-radius:11px;min-width:144px;font:600 18px/1.1 var(--text);letter-spacing:-.045em}
+.links small {display:block;font:500 10px/1.2 var(--text);letter-spacing:.01em}
+.links > span {opacity:.76;cursor:default}
+.links a:hover,.links a:focus-visible {background:#302a26;outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:380px){.links > * {min-width:0; font-size:16px;padding:8px}}

@@ -3,7 +3,9 @@
 import {useEffect, useRef, useState} from 'react';
 import {usePathname} from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
+import {SupportDesk} from './support-desk';
+import {usePortalAuth} from './auth-provider';
+import {PhonePreview} from './phone-preview';
 import type {Guide} from '@/lib/guides';
 import {KiraMark} from './kira-mark';
 import css from './kira-help.module.css';
@@ -13,15 +15,15 @@ const examples=[
   ['How do I import a timetable?', 'M4 5.5h16v15H4z M8 3v5m8-5v5M4 11h16M8 15h3m3 0h2'],
   ['Where is the calculator?', 'M5 3h14v18H5z M9 7h6M9 12h.1m5.9 0h.1M9 16.5h.1m5.9 0h.1'],
   ['How much is Kira?', 'M4 8l.1-2.4A2 2 0 0 1 6 4h11v4M4 8h15a1 1 0 0 1 1 1v10H6a2 2 0 0 1-2-2V8zm16 4h-5v3h5'],
-  ['How do I become a vendor?', 'M4 10v10h16V10M3 9l2-5h14l2 5a3 3 0 0 1-6 0a3 3 0 0 1-6 0a3 3 0 0 1-6 0zM9 20v-5h6v5']
+  ['How can I earn on KampusOne?', 'M4 10v10h16V10M3 9l2-5h14l2 5a3 3 0 0 1-6 0a3 3 0 0 1-6 0a3 3 0 0 1-6 0zM9 20v-5h6v5']
 ] as const;
 function LineIcon({d}:{d:string}){
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
     strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>;
 }
 
-function Reply({turn,onClose,ask,preview}:{
-  turn:Turn; onClose:()=>void; ask:(text:string)=>void; preview:(guide:Guide)=>void;
+function Reply({turn,onClose,ask,preview,last}:{
+  last:boolean; turn:Turn; onClose:()=>void; ask:(text:string)=>void; preview:(guide:Guide)=>void;
 }){
   const {question,results,failure}=turn;
   const [answer,...related]=results;
@@ -32,10 +34,11 @@ function Reply({turn,onClose,ask,preview}:{
         <strong>{answer.title}</strong>
         <p>{answer.intro}</p>
         {answer.image?<button className={css.preview} onClick={()=>preview(answer)} aria-label={'Enlarge '+answer.title+' screenshot'}>
-          <Image src={answer.image} alt={answer.alt??answer.title} unoptimized width={answer.imageWidth} height={answer.imageHeight}/>
+          <PhonePreview slug={answer.image.split('/').pop()!.split('.')[0]!} alt={answer.alt??answer.title}/>
           <span>{answer.route}<span><LineIcon d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4"/>View screen</span></span>
         </button>:<p>{answer.route}</p>}
         <ol>{answer.steps.map(step=><li key={step}>{step}</li>)}</ol>
+        {answer.slug==='agents'&&<Link className={css.link} href="/agents" onClick={onClose}>Open agent registration</Link>}
         <Link className={css.link} href={'/docs/'+answer.slug} onClick={onClose}>Open the full guide</Link>
       </div>
       {related.length>0&&<div className={css.more}>Related guides
@@ -50,10 +53,15 @@ function Reply({turn,onClose,ask,preview}:{
         <Link className={css.link} href="/contact" onClick={onClose}>Contact support</Link>
       </div>
     </div>}
+    {last&&<SupportDesk question={question} guide={answer} close={onClose}/>}
   </div>;
 }
 
 export function KiraHelp(){
+  const {user}=usePortalAuth();
+  return <HelpSession key={user?.id??'guest'}/>;
+}
+function HelpSession(){
   const panel=useRef<HTMLDialogElement>(null);
   const input=useRef<HTMLTextAreaElement>(null);
   const conversation=useRef<HTMLDivElement>(null);
@@ -182,10 +190,11 @@ export function KiraHelp(){
           {turns.length===0&&!pending&&<div className={css.prompts}>
             {examples.map(([t,icon])=><button key={t} onClick={()=>ask(t)}><LineIcon d={icon}/>{t}</button>)}
           </div>}
+          {turns.length===0&&!pending&&<SupportDesk question="" close={close}/>}
         </div>
         {turns.map((turn,index)=><div key={index+turn.question} ref={!pending&&index===turns.length-1?latest:undefined} className={css.turn}>
           <p className={css.question}>{turn.question}</p>
-          <Reply turn={turn} ask={ask} onClose={close} preview={zoom}/>
+          <Reply last={index===turns.length-1} turn={turn} ask={ask} onClose={close} preview={zoom}/>
         </div>)}
         {pending&&<div ref={latest} className={css.turn}>
           <p className={css.question}>{pending}</p>
@@ -202,10 +211,10 @@ export function KiraHelp(){
             }}/>
           <button aria-label="Send question" disabled={!!pending||!value.trim()}>Send</button>
         </div>
-        <small id="kira-warning">Public guides only. Keep passwords and codes private.</small>
+        <small id="kira-warning">Keep passwords and codes private.</small>
       </form>
       {expanded?.image&&<button autoFocus className={css.expanded} aria-label="Return to conversation" onClick={()=>zoom(undefined)}>
-        <Image src={expanded.image} alt={expanded.alt??expanded.title} width={expanded.imageWidth} height={expanded.imageHeight} unoptimized/>
+        <PhonePreview slug={expanded.image.split('/').pop()!.split('.')[0]!} alt={expanded.alt??expanded.title}/>
         <span>Back to chat</span>
       </button>}
     </div>

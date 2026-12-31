@@ -7,7 +7,7 @@ const topics=[
  ['What is KampusOne?','KampusOne brings classes, AI study tools, student communities and campus shopping together in one app. It’s designed for students at universities, polytechnics, colleges of education and other tertiary institutions around the world.','home'],
  ['Is KampusOne available at my institution?','We started at the University of Benin in Nigeria. We’re expanding campus by campus. Check the list of institutions when you set up your student profile. Maps, groups and local services depend on your campus.','student-setup'],
  ['Can I use KampusOne on an iPhone?','Open mobile.kampusone.app in Safari. You can use the same account on Android and in your browser. Check Download for the latest app releases.','download'],
- ['How do I sign in with Google?','Choose Sign in, then Continue with Google. Choose the email tied to your KampusOne account. You can also sign in with email. Apple sign in is coming later.','sign-in'],
+ ['How do I sign in with Google?','Choose Sign in, then Continue with Google. Choose the email tied to your KampusOne account. You can also sign in with email.','sign-in'],
  ['I haven’t received my email code. What can I do?','Check the email address on the verification screen, then look in Spam or Junk. Wait for the resend timer to finish and request a new code. Use the most recent code.','verify-email']
  ]},
  {title:'Classes and study',items:[
@@ -18,7 +18,7 @@ const topics=[
  ]},
  {title:'Plans and campus services',items:[
  ['Is KampusOne free?','Yes. Timetables, alarms, the map and starter Kira access are free. You pay separately for purchases, deliveries and optional study upgrades.','subscription'],
- ['How does the ₦500 Squad offer work?','Squad is for four students. The launch offer brings the monthly price down from ₦2,000 to ₦500 per student, a 75% discount. Squad checkout is coming soon.','subscription'],
+ ['Is Standard for one student?','Yes. Standard covers your own account for ₦500 a month or ₦5,400 a year. That gives you more study sessions and higher posting limits.','subscription'],
  ['Can I sell, teach or deliver on campus?','Open Agents and choose your role. Sign in, complete the application and provide the details requested for your role. Your application goes through review before you can start.','agents'],
  ['How do I track my order?','Open your ongoing orders in Marketplace and select the order. Check its current status and the delivery information. Only confirm receipt after you have the order.','orders'],
  ['How do I get help with my account?','For a personal issue, open Support in KampusOne or use the Contact page. Include the affected screen and what happened. Never share passwords or verification codes.','support']

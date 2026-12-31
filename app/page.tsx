@@ -1,6 +1,7 @@
 import {brandTitle as title,brandDescription as description,studentAudience,shareCard} from '@/lib/brand';
 import Link from 'next/link';
 import type {Metadata} from 'next';
+import {StoreLinks} from '@/components/store-links';
 import {CampusDay} from '@/components/campus-day';
 import {Precious} from '@/components/precious';
 import {TeamSection} from '@/components/team-section';
@@ -42,5 +43,9 @@ export default async function Home(){
   <Plans/>
   <LatestStories list={list}/>
   <TeamSection/><FAQ/>
+  <section className="tools-index"><div className="print-wrap">
+   <div className="tool-lead"><h2 className="section-say">Get <span>KampusOne.</span></h2><Action href="/download">Get the app</Action></div>
+   <StoreLinks home/>
+  </div></section>
  </>;
 }
