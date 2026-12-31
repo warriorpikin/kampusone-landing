@@ -11,8 +11,8 @@ function Channels(){
   <a aria-label="KampusOne on X" title="KampusOne on X" href="https://x.com/kampusOne_" target="_blank" rel="noopener noreferrer">
    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.8 8.9L23.3 22h-7.1l-5.6-6.9L4.5 22H1.3l7.9-9L.6 2h7.3l5.1 6.3L18.9 2Zm-1.1 18h1.8L6.9 3.8h-2L17.8 20Z"/></svg>
   </a>
-  <a aria-label="RSS feed" title="RSS feed" href="/blog/feed.xml">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/><circle cx="5.5" cy="18.5" r="1.25" fill="currentColor"/></svg>
+  <a aria-label="KampusOne on LinkedIn" title="KampusOne on LinkedIn" href="https://www.linkedin.com/company/kampus-one/" target="_blank" rel="noopener noreferrer">
+   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4.6" cy="4.4" r="2.25"/><path d="M2.6 8h4v13.5h-4zM10 8h3.8v1.9Q15 7.6 18 7.6q4.2 0 4.2 5.7v8.2h-4v-7.6q0-2.8-2-2.8-2.2 0-2.2 2.8v7.6h-4z"/></svg>
   </a>
  </div>;
 }

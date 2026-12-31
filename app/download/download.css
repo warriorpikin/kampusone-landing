@@ -22,12 +22,12 @@
   padding-top:min(3vw,40px);
 }
 .d-steps li:nth-child(even) .d-stand { background:linear-gradient(145deg,#c35d38,#7e331f) }
-.d-stand img { display:block; width:82%; height:auto; border-radius:22px; border:5px solid #201915 }
+.d-stand .phone-preview {width:90%}
 .d-steps h3 { font:600 clamp(17px,1.45vw,20px)/1.24 var(--text); letter-spacing:-.035em; margin:16px 0 0 }
 .d-steps a p { margin:6px 0 0; font-size:clamp(14px,1.1vw,16px); line-height:1.5; letter-spacing:-.015em; color:var(--quiet); max-width:24em }
 @media(prefers-reduced-motion:no-preference) {
-  .d-stand img { transition:transform .3s }
-  .d-steps a:is(:hover,:focus-visible) img { transform:translateY(-8px) }
+  .d-stand .phone-preview { transition:transform .3s }
+  .d-steps a:is(:hover,:focus-visible) .phone-preview { transform:translateY(-8px) }
 }
 @media(max-width:960px) {
   .d-steps ol {

@@ -33,6 +33,7 @@ try {
     assert.equal(tilts.length, Math.min(3, count - 1));
     assert.ok(tilts[0] > 0);
     if (count >= 3) assert.ok(tilts[1] < 0);
+    await portrait.hover();
     await section.getByRole("button", { name: "Next team member" }).click();
     await profiles.nth(1).and(section.locator('[aria-pressed="true"]')).waitFor();
     await section.getByRole("button", { name: "Previous team member" }).click();

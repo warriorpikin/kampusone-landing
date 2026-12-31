@@ -79,14 +79,21 @@
 .controls {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin: clamp(24px, 2.3vw, 38px) auto 0;
+  position:absolute;
+  z-index:5;
+  bottom:4%;
+  right:14%;
+  opacity:0;
+  pointer-events:none;
+  gap:7px;
   font: 600 13px/1 var(--text);
   font-variant-numeric: tabular-nums;
   color: #665950;
   white-space: nowrap;
 }
+.stage[data-touch] .controls,.controls:has(:focus-visible) {opacity:1;pointer-events:auto}
+@media (hover:hover) {.stage:hover .controls {opacity:1;pointer-events:auto}}
+@media (prefers-reduced-motion:no-preference) {.controls {transition:opacity .2s}}
 .controls button {
   display: grid;
   place-items: center;

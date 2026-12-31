@@ -51,7 +51,8 @@ try {
   await button("Deliver").click();
   await page.getByText(/Pick up an order/).waitFor();
   await page.goto(origin + "/signup");
-  assert.ok(await page.getByRole("button", { name:/Continue with Apple/ }).isDisabled());
+  assert.equal(await page.getByRole("button", { name:/Continue with Apple/ }).count(),0);
+  assert.ok(await page.getByRole("button", { name:/Continue with Google/ }).isEnabled());
   assert.equal(await page.getByRole("form", { name:"Other ways to sign in" }).getAttribute("action"),"/auth-callback?next=%2Faccount");
   await page.getByLabel("First name").fill("Test");
   await page.getByLabel("Last name").fill("Student");

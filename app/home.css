@@ -177,6 +177,7 @@
 .plan-review p{color:#64574f}
 .review-total{font-size:clamp(30px,3vw,55px);line-height:1.15;letter-spacing:-.06em;margin:24px 0;border-top:var(--line);padding-top:18px}
 .review-total small{font-size:16px;letter-spacing:-.03em}
+.plan-inactive{display:block;width:100%;border:1px solid #dbd3cc;border-radius:14px;background:#f4f0eb;padding:13px 12px;color:#615750;font:inherit;line-height:1.25;text-align:center;cursor:not-allowed}
 .quiet-ask{margin-top:20px;border:0;padding:0;background:none;color:var(--rust);font:inherit;cursor:pointer}
 .faq-group{padding:clamp(20px,3vw,58px)}
 .faq-group h3{font:inherit;color:#74675d;margin:0 0 20px}

@@ -49,19 +49,16 @@ try{
     await page.waitForTimeout(300);
   };
   await jump(.05);const toggle=page.getByRole('button',{name:'Story sound'});
-  assert.equal(await toggle.getAttribute('aria-pressed'),'false');
-  await toggle.click();
-  await page.waitForFunction(()=>document.querySelector('[aria-label="Story sound"]').getAttribute("aria-pressed")==="true",null,{timeout:10000});
+  assert.equal(await toggle.count(),0);
+  assert.equal(await page.locator('audio').count(),0);
   await jump(.27);await jump(.43);await jump(.26);await jump(.5);
-  assert.deepEqual(await page.evaluate(()=>window.cues.map(n=>Math.round(n*10))),[23,36]);
-  await toggle.click();await jump(.02);await jump(.42);
-  assert.equal(await page.evaluate(()=>window.cues.length),2);
+  assert.deepEqual(await page.evaluate(()=>window.cues),[]);
   await jump(.99);
   assert.ok(await page.getByText('Get the full Precious experience.').isVisible());
   assert.equal(await page.locator('.arrival a').getAttribute('href'),'/download');
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForTimeout(160);assert.equal(await toggle.isVisible(),false);
-  assert.deepEqual(errors,[]);console.log(mobile?'CSS lens and touch':'WebGL and mouse','+ story cues passed');
+  assert.deepEqual(errors,[]);console.log(mobile?'CSS lens and touch':'WebGL and mouse','+ silent story passed');
   await page.close();
  }
 }finally{await browser.close()}

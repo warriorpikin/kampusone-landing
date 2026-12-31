@@ -1,6 +1,6 @@
 import {shareCard} from '@/lib/brand';
 import type {Metadata} from 'next';
-import Image from 'next/image';
+import {GuidePhone} from '@/components/guide-phone';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {guides} from '@/lib/guides';
@@ -62,10 +62,7 @@ export default async function Article(props:Props){
           <div className={s.actions}><Link href={href}>{action}</Link><AskGuide/></div>
         </div>
         {g.image&&<figure id="example-screen" className={s.screen}>
-          <a href={g.image} target="_blank" rel="noreferrer" title="Open full screenshot">
-            <Image src={g.image} alt={g.alt??g.title} width={g.imageWidth} height={g.imageHeight} loading="eager" unoptimized/>
-          </a>
-          <figcaption>{g.slug==='agents'?'Website':'App'} screen with example data. <a href={g.image} target="_blank" rel="noreferrer">Enlarge</a></figcaption>
+          <GuidePhone image={g.image} alt={g.alt??g.title}/>
         </figure>}
       </div>
       <section className={s.related}><h2>Related guides</h2>

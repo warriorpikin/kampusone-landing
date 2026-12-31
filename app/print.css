@@ -10,7 +10,7 @@ html{scroll-padding-top:88px}html,body{background:var(--sheet)}
 .under-print{padding-top:88px}
 .print-wrap,.rail-inner,.end-inner{width:min(100% - 2 * var(--gutter),1880px);margin-inline:auto}
 .top-rail{--fold:0;pointer-events:none;position:fixed;inset:0 0 auto;height:88px;z-index:55;color:var(--ink)}
-.rail-inner,.orb-row,.go-row,.go-link,.orb,.end-social,.menu-title,.mobile-sound,.open-menu,.profile-orb{display:flex;align-items:center}
+.rail-inner,.orb-row,.go-row,.go-link,.orb,.end-social,.menu-title,.open-menu,.profile-orb{display:flex;align-items:center}
 .rail-inner{height:100%;justify-content:space-between}
 .orb-row{gap:10px}
 .orb-row>*,.orb,.brand-tab,.rail-menu,.kira-launch{pointer-events:auto}
@@ -55,7 +55,6 @@ body:has(.rail-menu[open]){overflow:hidden}
 .rail-menu a{display:flex;align-items:center;gap:20px;min-height:44px;font-size:clamp(16px,1.25vw,20px);letter-spacing:-.04em;padding:4px;border-top:1px solid #ffffff16;transition:color .2s,padding .2s}
 .rail-menu a span{width:2ch;font-size:14px;font-variant-numeric:tabular-nums;color:#c9b7a8}
 .rail-menu a:hover,.rail-menu [aria-current=page]{color:#efa882;padding-left:10px}
-.mobile-sound{gap:12px;color:var(--sand);font-size:14px;margin-top:14px}
 .rail-menu .menu-title{font:600 30px/1 var(--script)}
 .menu-support{display:flex;align-items:center;gap:9px;cursor:pointer;font:inherit;color:#fff6e8;background:transparent;border:0;border-top:1px solid #ffffff16;padding:9px 4px;width:100%}
 .menu-support svg{width:28px;height:28px}
@@ -92,8 +91,7 @@ body:has(.rail-menu[open]){overflow:hidden}
 .feature-page .legal p,.feature-page .page-shell .lede{color:#635349;font-size:var(--reading);line-height:1.6}
 .feature-page .legal a{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:740px){
- .orb-row>.sound-orb,.orb-row>.profile-orb{display:none}
- .mobile-sound{display:flex;gap:12px;margin-top:10px;color:var(--sand);font-size:14px}
+ .orb-row>.profile-orb{display:none}
  .brand-tab{--bw:142px} .top-rail{height:78px} .open-menu{min-height:42px;padding:0 15px;gap:11px;font-size:14px} .open-menu svg{width:21px}
  .orb{width:44px}
  .rail-menu{right:14px}
@@ -112,7 +110,7 @@ body:has(.rail-menu[open]){overflow:hidden}
 .inner-print .go-link{width:fit-content}
 .about-print img{border-radius:32px;width:100%;height:auto;display:block}
 .install-print .print-wrap{min-height:600px}
-.install-print img{position:absolute;right:9%;top:19%;width:clamp(300px,27vw,505px);border-radius:11% / 5.3%;border:8px solid #211918;box-shadow:0 45px 70px #13070088;transform:rotate(8deg)}
+.install-print .phone-preview{position:absolute;right:9%;top:19%;width:clamp(300px,27vw,505px);filter:drop-shadow(0 32px 30px #13070055);transform:rotate(8deg)}
 .ink-phone{width:70%;margin:auto;aspect-ratio:1;background:url('/campus/evening.webp') no-repeat 0 0 / 300% 200%;animation:ink-float 5s ease-in-out alternate infinite}
 @keyframes ink-float{from{transform:translateY(3%) rotate(-8deg)}to{transform:translateY(-2%) rotate(4deg)}}
 .story-notes{padding-block:clamp(60px,7vw,136px)}
@@ -127,7 +125,7 @@ body:has(.rail-menu[open]){overflow:hidden}
  .story-notes section>p:last-child,.story-notes div p:last-child{margin:0}
  .inner-print .print-wrap{padding-block:110px 38px}
  .inner-print h1{font-size:clamp(42px,11.5vw,74px)}
- .install-print img{position:relative;top:0;right:auto;width:min(75vw,355px);margin:0 auto -70%;transform:rotate(5deg)}
+ .install-print .phone-preview{position:relative;top:0;right:auto;width:min(75vw,355px);margin:0 auto -70%;transform:rotate(5deg)}
  .install-print .print-wrap{max-height:790px;display:flex;flex-direction:column;align-items:start;gap:55px}
  .ink-phone{width:min(57vw,300px)}
  .about-print img{border-radius:22px}

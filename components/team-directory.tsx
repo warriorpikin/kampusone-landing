@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Person } from "@/lib/team";
 import styles from "./team.module.css";
 
@@ -15,13 +15,20 @@ function Portrait({ person, eager }: { person: Person; eager: boolean }) {
     src={original ? source + "1200.webp" : "/api/v1/website/team/photo/" + encodeURIComponent(photo)}
     srcSet={original ? source + "640.webp 640w, " + source + "1200.webp 1200w" : undefined}
     sizes={original ? "(max-width: 720px) 90vw, (max-width: 1440px) 35vw, 495px" : undefined}
-    width={960} height={1200} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)}
+    fetchPriority={eager ? "high" : "auto"} width={960} height={1200} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)}
   />;
 }
 
 export function TeamDirectory({ people, page }: { people: Person[]; page: boolean }) {
   const [selected, setSelected] = useState(() => Math.max(0, people.findIndex(person => person.id === "gideon")));
   const start = useRef<[number, number] | null>(null);
+  const hide=useRef<number|undefined>(undefined);
+  const reveal=()=>{
+    stage.current?.setAttribute("data-touch","yes");
+    clearTimeout(hide.current);
+    hide.current=window.setTimeout(()=>stage.current?.removeAttribute("data-touch"),2400);
+  };
+  useEffect(()=>()=>clearTimeout(hide.current),[]);
   const stage = useRef<HTMLDivElement>(null);
   const active = Math.min(selected, people.length - 1);
   const offset = (step: number) => (active + step + people.length) % people.length;
@@ -36,7 +43,7 @@ export function TeamDirectory({ people, page }: { people: Person[]; page: boolea
     }
   };
   return <div className={styles.directory}>
-    <div className={styles.stage} ref={stage}>
+    <div className={styles.stage} ref={stage} onPointerDown={reveal}>
       <div className={styles.portraits}
         onTouchStart={event => {
           const point = event.touches[0];
@@ -60,7 +67,7 @@ export function TeamDirectory({ people, page }: { people: Person[]; page: boolea
         <button type="button" onClick={() => move(-1)} aria-label="Previous team member">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
         </button>
-        <span aria-hidden="true">{String(active + 1).padStart(2, "0")} / {String(people.length).padStart(2, "0")}</span>
+
         <button type="button" onClick={() => move(1)} aria-label="Next team member">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </button>
