@@ -144,7 +144,7 @@ try{
  await page.getByRole('dialog',{name:'Site menu'}).getByRole('link',{name:'Pricing'}).click();
  await page.waitForURL('**/#pricing');
  const review=page.locator('.plan-review').first();
- assert.match(await hero.locator('.day-from').innerText(),/Proposed price/);
+ assert.match(await hero.locator('.day-from').innerText(),/^KampusOne Standard$/);
  assert.match(await review.innerText(),/₦500 a month or ₦5,400 a year/);
  assert.match(await review.innerText(),/activate this price/);
  assert.ok(!(await review.innerText()).includes('Web checkout unavailable'));

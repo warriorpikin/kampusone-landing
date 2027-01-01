@@ -33,7 +33,7 @@ export function CampusDay(){
    <div aria-hidden="true" className="day-glint"/>
    <div className="print-wrap day-body">
     <div className="day-offer">
-     <div className="day-from">KampusOne Standard <span>Proposed price</span></div>
+     <div className="day-from">KampusOne Standard</div>
      <div className="day-cost">₦500<small> / month</small></div>
      <div className="go-row"><Action href="/download" hint="Free for students">Get the app</Action><Action href="#pricing" secondary>Explore plans</Action></div>
     </div>
